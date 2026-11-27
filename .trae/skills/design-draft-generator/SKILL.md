@@ -190,5 +190,5 @@ cp -R <SKILL_SOURCE> .agents/skills/    # Codex（OpenCode 亦兼容此路径）
 - **requirement-doc-generator**：上游，产出轻量 PRD（默认）或详细 PRD；本 skill 消费 PRD 产出设计稿——详细先行模式回填原型路径，轻量模式在 DEMO 定稿后反向升级详细 PRD
 - **design-workflow**：编排器，把 requirement-doc-generator（阶段 1）与本 skill（阶段 2-3）串成端到端流水线（PRD 生成 → 确认门 → 设计稿 → 对抗评审 → 回填闭环）；独立使用本 skill 时不经过该编排
 - **adversarial-reviewer**：下游，3B-5 对抗评审的执行者（独立上下文派发）；本 skill 的"设计纲领"与"质量标准"是其评审规范来源
-- **opendesign-design**：下游，路由 A 的执行者（Pixso 设计稿生产，含 Token 硬约束与逐楼层工作流）；以本仓库 `.trae/skills/opendesign-design/` 副本为唯一执行基准，进入前须通过 3A 第 1 步的版本三查
+- **opendesign-design**：下游，路由 A 的执行者（HTML 页面生产，含 Token 硬约束与逐楼层工作流）；以本仓库 `.trae/skills/opendesign-design/` 副本为唯一执行基准，进入前须通过 3A 第 1 步的版本三查
 - **opendesign-tokens**：路由 B 不强制其 Token 约束，但涉及已有主题的产品时建议参考其品牌色保持一致性
