@@ -60,7 +60,7 @@ cp -R <SKILL_SOURCE> .agents/skills/    # Codex（OpenCode 亦兼容此路径）
 
 | 材料 | 期望位置 | 缺失处理 |
 |------|---------|---------|
-| DEMO 交付物（比对基准） | `design/prototype_*.html`；路由 A 场景为 Pixso 设计稿，需用户提供导出截图 | **必须先补齐视觉基准**（向用户索取 Pixso 导出截图或其他确认的基准）；仍无法提供则检视阻塞，由用户决策，不得无基准开检 |
+| DEMO 交付物（比对基准） | `design/prototype_*.html`（路由 A / B 均为 HTML 交互原型，可直接打开比对） | **必须先补齐视觉基准**（向用户索取 DEMO 文件或其他确认的基准）；仍无法提供则检视阻塞，由用户决策，不得无基准开检 |
 | 测试环境访问 | 测试环境 URL，或用户准备的截图材料包 | 按"第 2 步混合模式"判定获取方式 |
 
 PRD 非本 skill 必需材料；涉及适配范围核对时可参考 `docs/PRD_*.md` 第 3.2 节。
@@ -127,6 +127,6 @@ PRD 非本 skill 必需材料；涉及适配范围核对时可参考 `docs/PRD_*
 
 ## 与其他 skill 的关系
 
-- **design-draft-generator**：上游，其 DEMO 交付物是本 skill 的比对基准（路由 B 为 `design/` HTML 原型可直接打开比对；路由 A 为 Pixso 设计稿，需用户导出截图作为基准）
+- **design-draft-generator**：上游，其 DEMO 交付物是本 skill 的比对基准（路由 A / B 均为 HTML 交互原型，可直接打开比对）
 - **functional-reviewer**：姊妹 skill，功能侧检视（设计师清单主基准的关键流程走查）；**检视顺序上本 skill 在前**——本 skill 的 P0/P1 全部关闭（实现与 DEMO 一致）后再进入功能检视，避免视觉未对齐导致功能基准错位返工；两报告独立归档（`Review_Visual_*` / `Review_Func_*`）、独立闭环
 - **design-workflow**：编排器，本 skill 是其阶段 4（交付检视）的视觉路径执行者（subagent 派发），扮演角色"视觉一致性测试员"；也可独立使用，不强制经过该编排

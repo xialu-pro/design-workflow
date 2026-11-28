@@ -80,7 +80,7 @@ cp -R <SKILL_SOURCE> .agents/skills/    # Codex（OpenCode 亦兼容此路径）
 | 材料 | 期望位置 | 缺失处理 |
 |------|---------|---------|
 | 设计师功能检视清单 | 填写模板（见 `templates/functional-checklist.md`）后随项目存放，推荐 `docs/FuncChecklist_[主题].md` | 将模板交给设计师填写；不便填写时按模板结构（流程名 / 关键步骤 / 预期体验 / 异常路径）通过 AskUserQuestion 代填；均不可得时降级为基准 2+3（DEMO 交互 + PRD），并在报告中声明"非清单基准" |
-| DEMO 交付物 | `design/prototype_*.html`；路由 A 场景为 Pixso 设计稿，需用户描述关键交互 | 用于提取交互说明与降级基准 |
+| DEMO 交付物 | `design/prototype_*.html`（路由 A / B 均为 HTML 交互原型） | 用于提取交互说明与降级基准 |
 | PRD | `docs/PRD_[主题]_[YYYYMMDD].md` | 无 PRD 时仅作交叉校验缺失声明，不影响清单基准的检视 |
 | 测试环境访问 | 测试环境 URL，或用户准备的操作结果截图材料包 | 按"第 2 步混合模式"判定获取方式 |
 

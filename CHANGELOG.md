@@ -2,9 +2,16 @@
 
 设计工作流（design-workflow 及各 skill）的版本演进记录。每次更新必须在此登记一条。
 
-格式约定：`[日期] 版本号 | 修改主题`，正文写清改了什么、为什么改、影响哪些 skill。版本号规则：流程结构或判定逻辑变化 → 主版本号 +1；局部规则/模板调整 → 次版本号 +1。当前版本 **v2.5**。
+格式约定：`[日期] 版本号 | 修改主题`，正文写清改了什么、为什么改、影响哪些 skill。版本号规则：流程结构或判定逻辑变化 → 主版本号 +1；局部规则/模板调整 → 次版本号 +1。当前版本 **v2.6**。
 
 ---
+
+## v2.6 · 2026-11-28 · functional-reviewer / visual-reviewer 清除路由 A 交付物 Pixso 旧表述残留
+
+- **改了什么**：functional-reviewer SKILL.md 输入表「DEMO 交付物」行（L83）与 visual-reviewer SKILL.md 两处（L63 输入表「DEMO 交付物（比对基准）」行、L130「与其他 skill 的关系」design-draft-generator 条），路由 A 交付物表述由"Pixso 设计稿（需用户描述关键交互 / 提供导出截图）"修正为"**HTML 交互原型**"（3 行文字修正，无规则/流程变更）
+- **为什么改**：v2.0 起路由 A 执行者 opendesign-design 已改为 HTML 页面生成（A/B 均产 HTML 交互原型，无 Pixso 稿），v2.5 清掉了 design-draft-generator 的同款残留，检视侧这三处漏改——检视 agent 按旧表述执行会向用户索要不存在的 Pixso 导出截图、或误判路由 A 交付物无法直接走查交互
+- **配套动作**：本机安装副本（~/.trae-cn/skills/）的 functional-reviewer / visual-reviewer 两目录随本次修正同步
+- 影响：.trae/skills/functional-reviewer/SKILL.md（1 行）、.trae/skills/visual-reviewer/SKILL.md（2 行）
 
 ## v2.5 · 2026-11-27 · design-draft-generator 清除 Pixso 旧表述残留
 
