@@ -41,7 +41,7 @@ cp -R <SKILL_SOURCE> .agents/skills/    # Codex（OpenCode 亦兼容此路径）
 
 **依赖**：本 skill 编排以下 skill，需一并安装（通常位于同一 skills 目录）：
 - `requirement-doc-generator`（阶段 1 执行者）
-- `design-draft-generator`（阶段 2 执行者；路由 A 依赖 `opendesign-design`，随仓库分发，进入前须过版本三查——见其 3A 第 1 步）
+- `design-draft-generator`（阶段 2 执行者；路由 A 依赖 `opendesign-design` 及其配套 `opendesign-tokens` / `opendesign-codegen` / `opendesign-plus`，均随仓库分发，进入前须过版本三查——见其 3A 第 1 步）
 - `adversarial-reviewer`（阶段 3 · 对抗评审 subagent）
 - `visual-reviewer`（阶段 4 · 视觉一致性测试员 subagent）
 - `functional-reviewer`（阶段 4 · 功能测试员 subagent）

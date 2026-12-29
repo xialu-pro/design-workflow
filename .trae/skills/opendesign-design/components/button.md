@@ -33,7 +33,7 @@
 
 **size（尺寸）**
 - `large` — 高 40px，水平内边距 24px，全圆角（pill 胶囊型），字号 16px，适合突出的主操作区域
-- `medium` — 高 32px，水平内边距 16px，圆角 16px，字号 14px，**默认尺寸**，适合大多数场景
+- `medium` — 高 32px，水平内边距 16px，全圆角（pill 胶囊型），字号 14px，**默认尺寸**，适合大多数场景
 - `small` — 高 28px，水平内边距 16px，全圆角（pill 胶囊型），字号 14px，适合工具栏、筛选标签
 
 **state（状态）**
@@ -63,7 +63,7 @@ OButton（HORIZONTAL，自适应宽度，固定高度）
 
 - **整体**：水平自动布局，宽度随内容自适应（large / medium 有最小宽度约束）
 - **内边距**：决定按钮在不同尺寸下的视觉胖瘦感（见规格表）
-- **圆角**：`large` 和 `small` 为全圆角（100px），`medium` 为 16px 圆角
+- **圆角**：三档尺寸统一为全圆角（100px 胶囊型）
 - **text 变体**：水平内边距为 0（无最小宽度约束），视觉上极轻量
 
 ---
@@ -105,7 +105,7 @@ OButton（HORIZONTAL，自适应宽度，固定高度）
 | 变体属性 | 可选值 | 默认值 | 视觉差异 |
 |---------|--------|--------|---------|
 | Variant | `solid` / `outline` / `text` | `solid` | 背景填充 / 描边无背景 / 无装饰无水平内边距 |
-| size | `large` / `medium` / `small` | `medium` | 高度 40/32/28px，圆角和字号有差异 |
+| size | `large` / `medium` / `small` | `medium` | 高度 40/32/28px，字号随档变化（圆角三档统一全圆角） |
 | state | `Enabled` / `Disabled` | `Enabled` | 禁用时色值切换为禁用 Token，不可交互 |
 | Dark | `off` / `on` | `off` | 品牌色系切换为深色主题对应值 |
 
@@ -121,7 +121,7 @@ OButton（HORIZONTAL，自适应宽度，固定高度）
 | 垂直内边距（上/下） | 8px | 5px | 3px |
 | 内容容器 gap（图标↔文字） | 8px | 8px | — |
 | 最小宽度 | 96px | 80px | 无 |
-| 圆角 | 100px（全圆角） | 16px | 100px（全圆角） |
+| 圆角 | 100px（全圆角） | 100px（全圆角） | 100px（全圆角） |
 | 字号 | 16px | 14px | 14px |
 | Token（字号） | `font_size-text1` | `font_size-tip1` | `font_size-tip1` |
 | 行高 | 24px | 22px | 22px |
@@ -221,7 +221,7 @@ OButton（HORIZONTAL，自适应宽度，固定高度）
 ```
 OButton（HORIZONTAL，自适应宽，固定高）
 │  paddingTop/Bottom: 见尺寸规格 | paddingLeft/Right: 见尺寸规格
-│  cornerRadius: 100px（large/small）/ 16px（medium）
+│  cornerRadius: 100px（三档统一全圆角胶囊型）
 │  fill: color-primary1（solid Enabled）/ color-primary4（solid Disabled）/ 无（outline/text）
 │  stroke: color-primary1（outline Enabled）/ color-primary4（outline Disabled）/ 无（solid/text），strokeWeight: 1px INSIDE
 │
@@ -267,7 +267,7 @@ OButton（HORIZONTAL，自适应宽，固定高）
 
 ### 注意事项
 
-- `large` 和 `small` 均为全圆角（cornerRadius: 100px），视觉上是胶囊形；`medium` 是 16px 圆角矩形——三者圆角**不同**，切换 size 时注意视觉一致性
+- 三档尺寸圆角统一为全圆角（cornerRadius: 100px），视觉上均为胶囊形；切换 size 时圆角造型保持一致，仅高度、内边距与字号随档变化
 - 同一区域使用 `solid` 按钮不超过 1 个，多个主操作并列时降级为 `outline`
 - `Disabled` 状态仅改变颜色 Token（切换为 `--o-color-primary4`），不改变尺寸和圆角
 - `text` 变体水平内边距为 0，宽度完全由内容决定，无最小宽度约束——不适合用于需要固定宽度的布局

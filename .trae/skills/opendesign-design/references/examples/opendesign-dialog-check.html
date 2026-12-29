@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ODialog 对话框 · 验收页</title>
+<!--
+  ODialog 验收页 · 供设计师逐轮验收
+  对应规范文档：skills/opendesign-design/components/dialog.md
+  主题：openEuler（Light/Dark），:root Token 值取自 opendesign-tokens/references/tokens-openeuler.md
+  验收方法：
+    1. 拖动浏览器窗口宽度，观察顶栏档位变化与 §2 尺寸变体、字号、内边距、圆角逐档切换
+    2. §5 交互演示逐个打开，核对按钮排列（PC 主按钮在左）、蒙层行为（PC 模态点蒙层不关闭）
+    3. §6 自检面板点「运行实测」，核对几何实测值与规范逐条一致
+    4. 顶栏「切换 Dark」验证 Token 成对翻转（hard-constraints §0.1）
+-->
+<style>
+/* ============================================================
+   一、Token 层：openEuler 主题（真源 tokens-openeuler.md + tokens.md）
+   ============================================================ */
+:root {
+  /* 调色板通道值（空格分隔，供斜杠语法拼接透明度） */
+  --o-grey-1: 255 255 255;
+  --o-grey-4: 232 232 235;
+  --o-grey-13: 21 21 23;
+  --o-grey-14: 0 0 0;
+  --o-red-6: 230 0 18;
+
+  /* 语义色（Light） */
+  --o-color-info1: rgb(var(--o-grey-14));
+  --o-color-info2: rgb(var(--o-grey-14) / 0.8);
+  --o-color-info3: rgb(var(--o-grey-14) / 0.6);
+  --o-color-info4: rgb(var(--o-grey-14) / 0.4);
+  --o-color-primary1: rgb(0, 47, 167);
+  --o-color-primary2: rgb(81, 119, 202);
+  --o-color-primary3: rgb(0, 39, 147);
+  --o-color-primary4: rgb(132, 161, 220);
+  --o-color-danger1: rgb(var(--o-red-6));            /* 交付稿「删除」示例直值 #e60012 */
+  --o-color-fill1: rgb(243, 243, 245);
+  --o-color-fill2: rgb(255, 255, 255);
+  --o-color-fill3: rgb(237, 237, 240);
+  --o-color-white: rgb(255, 255, 255);
+  --o-color-control1: rgba(0, 0, 0, 0.25);
+  --o-color-control4: rgba(0, 0, 0, 0.1);
+  --o-color-control2-light: rgb(235, 241, 250);
+  --o-color-control3-light: rgb(206, 219, 245);
+
+  /* 字体 */
+  --o-font_family: 'HarmonyOS Sans', 'HarmonyOS Sans SC', Inter, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
+  --o-font_size-h2: 24px;
+  --o-font_size-h4: 20px;
+  --o-font_size-text1: 16px;
+  --o-font_size-text2: 18px;
+  --o-font_size-tip1: 14px;
+  --o-font_size-tip2: 12px;
+  --o-line_height-h2: 32px;
+  --o-line_height-h4: 28px;
+  --o-line_height-text1: 24px;
+  --o-line_height-text2: 26px;
+  --o-line_height-tip1: 22px;
+  --o-font_weight-regular: 400;
+  --o-font_weight-semibold: 600;
+
+  /* 尺寸 */
+  --o-control_size-l: 40px;
+  --o-icon_size-m: 24px;
+  --o-radius-xs: 4px;
+  --o-radius-s: 4px;
+  --o-radius-m: 4px;
+  --o-radius-l: 4px;
+  --o-radius_control-xs: 4px;
+  --o-radius_control-s: 4px;
+  --o-radius_control-m: 4px;
+  --o-radius_control-l: 4px;
+  --o-shadow-1: 0 3px 8px rgb(var(--o-grey-13) / 0.08);
+
+  /* 响应式栅格（六档，真源 tokens.md「Grid System Tokens」） */
+  --o-r-grid-padding: 64px;
+  --o-r-grid-column-gutter: 32px;
+  --o-r-grid-column-total: 24;
+  --o-r-grid-layout-width: 100vw;
+  --o-r-grid-full: calc(var(--o-r-grid-layout-width) - 2 * var(--o-r-grid-padding));
+  --o-r-grid-column-width: calc((var(--o-r-grid-full) - (var(--o-r-grid-column-total) - 1) * var(--o-r-grid-column-gutter)) / var(--o-r-grid-column-total));
+  --o-r-grid-4: calc(4 * var(--o-r-grid-column-width) + 3 * var(--o-r-grid-column-gutter));
+  --o-r-grid-6: calc(6 * var(--o-r-grid-column-width) + 5 * var(--o-r-grid-column-gutter));
+  --o-r-grid-8: calc(8 * var(--o-r-grid-column-width) + 7 * var(--o-r-grid-column-gutter));
+  --o-r-grid-10: calc(10 * var(--o-r-grid-column-width) + 9 * var(--o-r-grid-column-gutter));
+  --o-r-grid-14: calc(14 * var(--o-r-grid-column-width) + 13 * var(--o-r-grid-column-gutter));
+  --o-r-grid-16: calc(16 * var(--o-r-grid-column-width) + 15 * var(--o-r-grid-column-gutter));
+  --o-r-grid-18: calc(18 * var(--o-r-grid-column-width) + 17 * var(--o-r-grid-column-gutter));
+}
+/* Dark 作用域：整套 Token 成对翻转（hard-constraints §0.1；info1~4 上游未定义，按同灰度反色推导） */
+.o-dark {
+  --o-grey-1: 0 0 0;
+  --o-grey-4: 36 36 39;
+  --o-grey-13: 241 241 242;
+  --o-grey-14: 255 255 255;
+  --o-color-info1: rgb(var(--o-grey-14));
+  --o-color-info2: rgb(var(--o-grey-14) / 0.8);
+  --o-color-info3: rgb(var(--o-grey-14) / 0.6);
+  --o-color-info4: rgb(var(--o-grey-14) / 0.4);
+  --o-color-primary1: rgb(73, 122, 248);
+  --o-color-primary2: rgb(42, 72, 158);
+  --o-color-primary3: rgb(29, 51, 120);
+  --o-color-primary4: rgb(18, 34, 87);
+  --o-color-fill1: rgb(18, 18, 20);
+  --o-color-fill2: rgb(0, 0, 0);
+  --o-color-fill3: rgb(26, 26, 28);
+  --o-color-control1: rgba(255, 255, 255, 0.25);
+  --o-color-control4: rgba(255, 255, 255, 0.15);
+  --o-color-control2-light: rgb(42, 72, 158);
+  --o-color-control3-light: rgb(29, 51, 120);
+}
+/* 栅格六档断点（tokens.md：超大屏/桌面 24 列、小桌面 24 列、平板横 12、平板竖 8、手机 4） */
+@media (max-width: 1440px) {
+  :root { --o-r-grid-padding: 40px; --o-r-grid-column-gutter: 24px; }
+}
+@media (max-width: 1200px) {
+  :root { --o-r-grid-padding: 32px; --o-r-grid-column-gutter: 16px; --o-r-grid-column-total: 12; }
+}
+@media (max-width: 840px) {
+  :root { --o-r-grid-column-total: 8; }
+}
+@media (max-width: 600px) {
+  :root { --o-r-grid-padding: 24px; --o-r-grid-column-gutter: 12px; --o-r-grid-column-total: 4; }
+}
+
+/* ============================================================
+   二、ODialog 组件层（规范：components/dialog.md，五档逐档落媒体查询）
+   ============================================================ */
+.o-dialog-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.4);                    /* 蒙层：交付稿直值，无 mask 语义 Token，两主题一致 */
+  display: flex;
+  visibility: hidden;
+  pointer-events: none;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 200ms ease-out, visibility 200ms ease-out;
+}
+.o-dialog-layer.is-open { visibility: visible; pointer-events: auto; opacity: 1; }
+.o-dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background: var(--o-color-fill2);
+  border-radius: var(--o-radius_control-l);          /* 档位圆角，值随目标社区（openEuler 4px） */
+  box-shadow: var(--o-shadow-1);
+  padding: 32px;                                     /* 内边距（间距 6），随档 32/24/16 */
+}
+/* 开合动画只作用于弹层内的面板（静态展示面板不参与，保证实测几何不被缩放） */
+.o-dialog-layer .o-dialog,
+.chk-phone-layer .o-dialog {
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 200ms ease-out, transform 200ms ease-out;
+}
+.o-dialog-layer.is-open .o-dialog,
+.chk-phone-layer.is-open .o-dialog { opacity: 1; transform: scale(1); }
+
+/* 关闭图标（面板内右上，距上/右 12px） */
+.o-dialog__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--o-color-info2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.o-dialog__close:hover { color: var(--o-color-primary2); }
+.o-dialog__close:active { color: var(--o-color-primary3); }
+
+/* 关闭图标（PC 运营弹窗外置右上 16px，白色 @ 0.8，浮于蒙层） */
+.o-dialog__close--outside {
+  top: 0;
+  right: -40px;                                      /* 24px 热区 + 16px 间距 */
+  color: rgb(255, 255, 255 / 0.8);                   /* 交付稿直值：白色关闭图标浮于蒙层 */
+}
+.o-dialog__close--outside:hover,
+.o-dialog__close--outside:active { color: rgb(255, 255, 255); }
+
+/* 标题区（必选性随内容形态，见规范结构树） */
+.o-dialog__header {
+  margin: 0 0 16px 0;                                /* 标题区 → 内容区 = 16px（间距 4） */
+  font-size: var(--o-font_size-h2);
+  line-height: var(--o-line_height-h2);
+  font-weight: var(--o-font_weight-semibold);
+  color: var(--o-color-info1);
+  text-align: center;                                /* 标题水平居中（交付稿 1:1 标注） */
+}
+/* 内容区（必选，自适应，超出滚动） */
+.o-dialog__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  font-size: var(--o-font_size-text1);
+  line-height: var(--o-line_height-text1);
+  font-weight: var(--o-font_weight-regular);
+  color: var(--o-color-info2);
+  text-align: left;                                  /* 正文左对齐 */
+}
+/* 操作区（非必选） */
+.o-dialog__footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;                           /* 按钮组水平居中 */
+  gap: 16px;                                         /* 按钮间距 16px（间距 4） */
+  margin-top: 24px;                                  /* 内容区 → 操作区 = 24px（间距 5） */
+  flex-shrink: 0;
+}
+
+/* OButton L（引用 OButton 规范：高 40px、胶囊圆角、字号 16） */
+.o-button {
+  box-sizing: border-box;
+  height: var(--o-control_size-l);
+  min-width: 96px;
+  padding: 0 23px;
+  border-radius: 100px;                              /* 形状语义圆角：胶囊（button.md large 直值） */
+  border: 1px solid transparent;
+  font-family: var(--o-font_family);
+  font-size: var(--o-font_size-text1);
+  line-height: var(--o-line_height-text1);
+  font-weight: var(--o-font_weight-regular);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.o-button--solid {
+  background: var(--o-color-primary1);
+  border-color: var(--o-color-primary1);
+  color: var(--o-color-white);
+}
+.o-button--solid:hover { background: var(--o-color-primary2); border-color: var(--o-color-primary2); }
+.o-button--solid:active { background: var(--o-color-primary3); border-color: var(--o-color-primary3); }
+.o-button--outline {
+  background: transparent;
+  border-color: var(--o-color-primary1);
+  color: var(--o-color-primary1);
+}
+.o-button--outline:hover { border-color: var(--o-color-primary2); color: var(--o-color-primary2); }
+.o-button--outline:active { border-color: var(--o-color-primary3); color: var(--o-color-primary3); }
+.o-button--danger {
+  background: var(--o-color-danger1);
+  border-color: var(--o-color-danger1);
+  color: var(--o-color-white);
+}
+
+/* ---- 尺寸档（≥1681 基准：宽度挂栅格 + 高度范围） ---- */
+.o-dialog--xl { width: var(--o-r-grid-16); min-height: 520px; max-height: 780px; }
+.o-dialog--l  { width: var(--o-r-grid-14); min-height: 424px; max-height: 780px; }
+.o-dialog--m  { width: var(--o-r-grid-10); min-height: 328px; max-height: 480px; }
+.o-dialog--s  { width: var(--o-r-grid-6);  min-height: 224px; max-height: 272px; }
+/* 静态展示用的面板（验收页内不含滚动内容时压缩到最小高度） */
+.o-dialog--static { max-height: none; }
+
+/* ---- 1201~1680 档（交付稿「1680 ~ 1201」列） ---- */
+@media (max-width: 1680px) {
+  .o-dialog { padding: 24px; border-radius: var(--o-radius_control-m); }
+  .o-dialog__header { font-size: var(--o-font_size-h4); line-height: var(--o-line_height-h4); }
+  .o-dialog__body { font-size: var(--o-font_size-tip1); line-height: var(--o-line_height-tip1); }
+  .o-dialog--xl { width: var(--o-r-grid-18); min-height: 65vh; max-height: 80vh; }
+  .o-dialog--l  { width: var(--o-r-grid-14); min-height: 50vh; max-height: 80vh; }
+  .o-dialog--m  { width: var(--o-r-grid-10); min-height: 35vh; max-height: 80vh; }
+  .o-dialog--s  { width: var(--o-r-grid-6);  min-height: 20vh; max-height: 50vh; }
+}
+/* ---- 841~1200 档（交付稿「1200 ~ 841」列） ---- */
+@media (max-width: 1200px) {
+  .o-dialog { padding: 16px; border-radius: var(--o-radius_control-s); }
+  .o-dialog__header { font-size: var(--o-font_size-text2); line-height: var(--o-line_height-text2); }
+  .o-dialog--xl { width: var(--o-r-grid-10); }
+  .o-dialog--l  { width: var(--o-r-grid-8); }
+  .o-dialog--m  { width: var(--o-r-grid-6); min-height: 128px; max-height: 80vh; }
+  .o-dialog--s  { width: var(--o-r-grid-4); min-height: 128px; max-height: 80vh; }
+}
+/* ---- 601~840 档（交付稿「840 ~ 601」列） ---- */
+@media (max-width: 840px) {
+  .o-dialog--xl, .o-dialog--l { width: 100%; min-height: 100%; max-height: 100%; }   /* 全页面 */
+  .o-dialog--m, .o-dialog--s  { width: var(--o-r-grid-6); min-height: 128px; max-height: 80vh; }
+}
+/* ---- 340~600 档（交付稿「600 ~ 360」列；移动端底部对齐 + 从底部滑入） ---- */
+@media (max-width: 600px) {
+  .o-dialog { border-radius: 8px; }                  /* ⚠️ 设计稿直值 8px：平直社区无 8px 控件圆角档位 */
+  .o-dialog-layer { align-items: flex-end; }         /* 移动端普通弹窗底部对齐 */
+  .o-dialog-layer .o-dialog { transform: translateY(24px); }
+  .o-dialog-layer.is-open .o-dialog { transform: translateY(0); }
+  .o-dialog--xl, .o-dialog--l { width: 100%; min-height: 100%; max-height: 100%; }   /* 全页面 */
+  .o-dialog--m, .o-dialog--s  { width: var(--o-r-grid-4); min-height: 128px; max-height: 65vh; }
+}
+
+/* ============================================================
+   二·补、移动端文本按钮与紧凑面板（2026-12-07 维护者裁定）
+   对话框弹窗 / 半屏弹窗：按钮一律为文本按钮（中间 1px 分隔线），
+   对话框弹窗默认为紧凑底部面板，距屏幕下、左、右各 24px。
+   ============================================================ */
+.o-dialog__footer--text {
+  display: flex;
+  align-items: center;
+  margin-top: 16px;
+}
+.o-textbtn {
+  flex: 1;
+  height: 44px;
+  border: none;
+  background: none;
+  padding: 0;
+  font-family: var(--o-font_family);
+  font-size: var(--o-font_size-text1);
+  line-height: var(--o-line_height-text1);
+  font-weight: var(--o-font_weight-regular);
+  color: var(--o-color-info2);
+  cursor: pointer;
+}
+.o-textbtn--danger { color: var(--o-color-danger1); }
+.o-textbtn-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--o-color-control4);               /* 分隔线：ODivider light 档（divider.md），Dark 随 Token 翻转 */
+  flex-shrink: 0;
+}
+/* 半屏弹窗：全宽贴底面板——左右贴边、底部贴底、仅顶部圆角，整个高度不超过屏幕的 80%（2026-12-07 维护者裁定） */
+.o-dialog--half .o-dialog__body { text-align: left; }
+/* 半屏弹窗内容示例：评分星组 + 带计数控的输入域 */
+.o-stars { display: flex; justify-content: center; gap: 4px; margin: 4px 0 16px; }
+.o-stars .o-star { width: 20px; height: 20px; }
+.o-textarea-demo {
+  position: relative;
+  border: 1px solid rgb(var(--o-grey-14) / 0.25);
+  border-radius: var(--o-radius-xs);
+  background: var(--o-color-fill2);
+}
+.o-textarea-demo textarea {
+  display: block;
+  width: 100%;
+  height: 96px;
+  border: none;
+  background: none;
+  resize: none;
+  padding: 8px 12px 24px;
+  font-family: var(--o-font_family);
+  font-size: var(--o-font_size-text1);
+  line-height: var(--o-line_height-text1);
+  color: var(--o-color-info1);
+  outline: none;
+  box-sizing: border-box;
+}
+.o-textarea-demo textarea::placeholder { color: var(--o-color-info4); }
+.o-textarea-demo__count {
+  position: absolute;
+  right: 10px;
+  bottom: 6px;
+  font-size: var(--o-font_size-tip2);
+  line-height: var(--o-line_height-tip2);
+  color: var(--o-color-info4);
+}
+.o-dialog__hint-line {
+  text-align: center;
+  font-size: var(--o-font_size-tip1);
+  line-height: var(--o-line_height-tip1);
+  color: var(--o-color-info2);
+  margin: 12px 0 0;
+}
+.o-dialog__hint-line a { color: var(--o-color-primary1); text-decoration: none; }
+/* 移动端紧凑底部面板（对话框弹窗默认形态）：距下/左/右 24px，内容居中，高度自适应 */
+.o-dialog--sheet {
+  border-radius: 8px;
+  padding: 16px;
+  min-height: 0;
+  max-height: none;
+  width: 100%;
+}
+.o-dialog--sheet .o-dialog__body { text-align: center; }
+.o-dialog--sheet .o-dialog__header { margin-bottom: 16px; }
+.o-dialog__footer.o-dialog__footer--text { gap: 0; margin-top: 16px; }
+/* 文本按钮页脚只在移动端（实时弹层内）出现，胶囊按钮页脚只在 PC 出现；
+   静态展台（§2/§3）固定桌面形态，不受此切换影响 */
+@media (min-width: 601px) {
+  .o-dialog-layer .o-dialog__footer--text { display: none; }
+}
+@media (max-width: 600px) {
+  .o-dialog-layer .o-dialog__footer:not(.o-dialog__footer--text) { display: none; }
+  .o-dialog-layer .o-dialog__footer--text { display: flex; }
+  .o-dialog-layer .o-dialog--m, .o-dialog-layer .o-dialog--s { margin-bottom: 24px; }  /* 移动端紧凑弹窗距屏幕底部 24px（全页面形态除外） */
+}
+/* PC 静态展台：固定按 ≥1681 档桌面形态渲染（宽度按 1920 基准栅格折算：
+   col=(1920-128-23×32)/24=44px → grid-16=1184 / grid-14=1032 / grid-10=728 / grid-6=424），
+   不随评审窗口宽度切换档位；断点适配行为在 §5 交互演示中随视口实时验收 */
+.chk-stage .o-dialog,
+.chk-op-stage .o-dialog {
+  padding: 32px;
+  border-radius: var(--o-radius_control-l);
+}
+.chk-stage .o-dialog__header,
+.chk-op-stage .o-dialog__header {
+  font-size: var(--o-font_size-h2);
+  line-height: var(--o-line_height-h2);
+}
+.chk-stage .o-dialog__body,
+.chk-op-stage .o-dialog__body {
+  font-size: var(--o-font_size-text1);
+  line-height: var(--o-line_height-text1);
+}
+.chk-stage .o-dialog--xl { width: 1184px; min-height: 520px; max-height: 780px; }
+.chk-stage .o-dialog--l  { width: 1032px; min-height: 424px; max-height: 780px; }
+.chk-stage .o-dialog--m  { width: 728px;  min-height: 328px; max-height: 480px; }
+.chk-stage .o-dialog--s  { width: 424px;  min-height: 224px; max-height: 272px; }
+.chk-op-stage .o-dialog--m { width: 728px; min-height: 328px; max-height: 480px; }
+
+/* ============================================================
+   三、验收页布局层（辅助元素，不遮挡验证区）
+   ============================================================ */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: var(--o-font_family);
+  background: var(--o-color-fill1);
+  color: var(--o-color-info1);
+}
+.chk-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 500;                                      /* 低于弹层（1000）：模态打开时顶栏同样被蒙层遮断 */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px var(--o-r-grid-padding);
+  background: var(--o-color-fill2);
+  border-bottom: 1px solid rgb(var(--o-grey-14) / 0.15);
+  font-size: var(--o-font_size-tip1);
+  line-height: var(--o-line_height-tip1);
+  color: var(--o-color-info2);
+}
+.chk-topbar strong { color: var(--o-color-info1); font-weight: var(--o-font_weight-semibold); }
+.chk-topbar .chk-space { flex: 1; }
+.chk-btn-mini {
+  border: 1px solid rgb(var(--o-grey-14) / 0.25);
+  background: none;
+  color: var(--o-color-info1);
+  font-family: var(--o-font_family);
+  font-size: var(--o-font_size-tip2);
+  line-height: var(--o-line_height-tip2);
+  padding: 4px 10px;
+  border-radius: var(--o-radius-xs);
+  cursor: pointer;
+}
+.chk-page { padding: 0 var(--o-r-grid-padding) 64px; }
+.chk-section { margin-top: 48px; }
+.chk-title { font-size: var(--o-font_size-h2); line-height: var(--o-line_height-h2); font-weight: var(--o-font_weight-semibold); margin: 0 0 8px; }
+.chk-desc { font-size: var(--o-font_size-text1); line-height: var(--o-line_height-text1); color: var(--o-color-info2); margin: 0 0 24px; }
+.chk-stage {
+  background: var(--o-color-fill3);
+  border-radius: var(--o-radius-s);
+  min-height: 640px;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.chk-stage > .o-dialog { margin: 40px auto; flex-shrink: 0; }  /* margin auto 居中：面板宽于窗口时可从左侧完整滚动查看 */
+.chk-stage--low { min-height: 420px; }
+.chk-caption {
+  font-size: var(--o-font_size-tip1);
+  line-height: var(--o-line_height-tip1);
+  color: var(--o-color-info3);
+  margin: 12px 0 0;
+}
+.chk-caption code { font-size: var(--o-font_size-tip2); color: var(--o-color-info1); }
+/* 验收舞台单列排布：面板宽度由栅格声明决定，双栏 flex 收缩会破坏实测几何 */
+.chk-grid2 { display: flex; flex-direction: column; gap: 40px; }
+.chk-grid2 > section { min-width: 0; }
+/* 规格表 */
+.chk-table-wrap { overflow-x: auto; }
+.chk-table { border-collapse: collapse; width: 100%; font-size: var(--o-font_size-tip1); line-height: var(--o-line_height-tip1); background: var(--o-color-fill2); }
+.chk-table th, .chk-table td { border: 1px solid rgb(var(--o-grey-14) / 0.15); padding: 6px 10px; text-align: left; white-space: nowrap; }
+.chk-table th { background: var(--o-color-fill3); font-weight: var(--o-font_weight-semibold); }
+/* 表单示例（操作类内容区）：控件按 OInput L 档规格落地（input.md）；
+   多行输入域暂按 OInput 控件规格（设计侧 27 组件暂无独立 Textarea 规范） */
+.o-field { margin-bottom: 16px; }
+.o-field__label { font-size: var(--o-font_size-text1); line-height: var(--o-line_height-text1); color: var(--o-color-info1); display: block; margin-bottom: 8px; }
+.o-field__label .o-field__required { color: var(--o-color-danger1); margin-left: 4px; }
+.o-field__input {
+  width: 100%;
+  height: var(--o-control_size-l);
+  border: 1px solid rgb(var(--o-grey-14) / 0.25);
+  border-radius: var(--o-radius-xs);
+  background: var(--o-color-fill2);
+  color: var(--o-color-info1);
+  font-family: var(--o-font_family);
+  font-size: var(--o-font_size-text1);
+  padding: 0 12px;
+}
+.o-field__hint { font-size: var(--o-font_size-tip2); line-height: var(--o-line_height-tip2); color: var(--o-color-info4); margin-top: 8px; }
+.o-input::placeholder { color: var(--o-color-info4); }              /* 占位文字 info4（input.md OInput 规格） */
+/* 移动端演示舞台（恒按 ≤600 档取值；不用响应式栅格变量——派生 Token 在 :root 声明处解析，
+   舞台覆盖不生效，故宽度直接按 360 舞台折算值书写） */
+.chk-phone {
+  width: 360px;
+  height: 640px;
+  margin: 0 auto;
+  background: var(--o-color-fill1);
+  border: 1px solid rgb(var(--o-grey-14) / 0.15);
+  border-radius: var(--o-radius-m);
+  position: relative;
+  overflow: hidden;
+}
+.chk-phone-layer {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  visibility: hidden;
+  pointer-events: none;
+  align-items: flex-end;                             /* 移动端底部对齐 */
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 200ms ease-out, visibility 200ms ease-out;
+}
+.chk-phone-layer.is-open { visibility: visible; pointer-events: auto; opacity: 1; }
+.chk-phone-layer .o-dialog { transform: translateY(24px); }
+.chk-phone-layer.is-open .o-dialog { transform: translateY(0); }
+/* 移动端档取值（舞台内固定按 ≤600 档；与真机媒体查询同值） */
+.chk-phone .o-dialog { padding: 16px; border-radius: 8px; min-height: 128px; max-height: 65%; }
+/* 形态变体覆盖必须写在基础规则之后（同特异性按源顺序取胜） */
+/* 紧凑底部面板：距屏幕下、左、右各 24px（层内边距提供），宽度自适应 */
+.chk-phone-layer--sheet { padding: 0 24px 24px; }
+.chk-phone .o-dialog--sheet { width: 100%; min-height: 0; max-height: none; }
+/* 半屏弹窗：全宽贴底、仅顶部圆角、高度 ≤ 屏幕的 80% */
+.chk-phone .o-dialog--half {
+  width: 100%;
+  min-height: 0;
+  max-height: 80%;
+  border-radius: 8px 8px 0 0;
+}
+.chk-phone .o-dialog__header { font-size: var(--o-font_size-text2); line-height: var(--o-line_height-text2); }
+.chk-phone .o-dialog__body { font-size: var(--o-font_size-tip1); line-height: var(--o-line_height-tip1); }
+/* 舞台内文本按钮页脚不随视口档位隐藏（舞台恒为手机形态） */
+.chk-phone .o-dialog__footer--text { display: flex; }
+/* 运营弹窗（移动端）：垂直居中 + 高度 320px～468px；宽度按栅格自定义（360 舞台 4 列满宽折算 312px） */
+.chk-phone .o-dialog--phone-center { align-self: center; width: 312px; min-height: 320px; max-height: 468px; }
+/* 移动端运营弹窗：关闭按钮位于面板下方 8px，白色描边圆圈 */
+.o-dialog__close--below {
+  top: calc(100% + 8px);
+  right: 50%;
+  transform: translateX(50%);
+  color: var(--o-color-white);
+  border: 1px solid var(--o-color-white);
+  border-radius: 100px;
+  width: 24px;
+  height: 24px;
+}
+/* 运营弹窗 PC：外置关闭演示舞台需要暗色背景衬托白色图标 */
+.chk-op-stage {
+  background: var(--o-color-info1);
+  border-radius: var(--o-radius-s);
+  min-height: 420px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.chk-op-stage > * { flex-shrink: 0; }
+.chk-op-wrap { position: relative; }
+.chk-phone > .chk-actions { position: absolute; top: 12px; left: 0; right: 0; justify-content: center; }
+/* 交互演示按钮排 */
+.chk-actions { display: flex; flex-wrap: wrap; gap: 16px; }
+/* Toast */
+.chk-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 48px;
+  transform: translateX(-50%);
+  background: var(--o-color-info1);
+  color: var(--o-color-fill2);
+  font-size: var(--o-font_size-tip1);
+  line-height: var(--o-line_height-tip1);
+  padding: 8px 16px;
+  border-radius: var(--o-radius-xs);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease-out;
+  z-index: 3000;
+}
+.chk-toast.is-open { opacity: 1; }
+/* 自检面板 */
+.chk-selftest { border: 1px solid rgb(var(--o-grey-14) / 0.15); border-radius: var(--o-radius-s); background: var(--o-color-fill2); padding: 16px; }
+.chk-selftest summary { cursor: pointer; font-size: var(--o-font_size-text1); line-height: var(--o-line_height-text1); color: var(--o-color-info1); font-weight: var(--o-font_weight-semibold); }
+.chk-selftest__list { margin: 16px 0 0; padding: 0; list-style: none; font-size: var(--o-font_size-tip1); line-height: var(--o-line_height-tip1); font-family: var(--o-font_family); }
+.chk-selftest__list li { padding: 4px 0; border-bottom: 1px dashed rgb(var(--o-grey-14) / 0.1); color: var(--o-color-info2); }
+.chk-selftest__list li strong { font-weight: var(--o-font_weight-semibold); }
+.chk-pass { color: var(--o-color-info1); }
+.chk-fail { color: var(--o-color-danger1); }
+.chk-note { font-size: var(--o-font_size-tip2); line-height: var(--o-line_height-tip2); color: var(--o-color-info4); margin-top: 12px; }
+@media (max-width: 600px) {
+  .chk-topbar__detail { display: none; }             /* 窄视口收起档位详情，避免顶栏换行过高 */
+}
+</style>
+</head>
+<svg style="display:none" aria-hidden="true">
+  <!-- 关闭图标 symbol：搬运 references/assets/public icons/icon-关闭.svg 的形状路径（逐属性保留）；
+       fill 由 rgb(0,0,0)@0.8 改为 currentColor——颜色替换为语义继承属图标处理规范允许项，随主题与交互态翻转 -->
+  <symbol id="o-icon-close" viewBox="0 0 24 24">
+    <path d="M18.5283 5.4717C18.2549 5.19834 17.8117 5.19834 17.5384 5.4717L11.9996 11.0105L6.46165 5.4717L6.37487 5.3979C6.10133 5.20108 5.71773 5.22568 5.47169 5.4717C5.22567 5.71774 5.20107 6.10134 5.39789 6.37488L5.47169 6.46166L11.0105 11.9996L5.47169 17.5384L5.39789 17.6251C5.20107 17.8987 5.22567 18.2823 5.47169 18.5283C5.74507 18.8017 6.18827 18.8017 6.46165 18.5283L12.0005 12.9895L12.0057 12.9947L12.9947 12.0057L12.9895 12.0005L18.5283 6.46166L18.6021 6.37488C18.7989 6.10134 18.7743 5.71774 18.5283 5.4717ZM14.5507 13.5607L18.5283 17.5384L18.6021 17.6251C18.7989 17.8987 18.7743 18.2823 18.5283 18.5283C18.2823 18.7743 17.8987 18.7989 17.6251 18.6021L17.5384 18.5283L13.5607 14.5507C13.2873 14.2773 13.2873 13.8341 13.5607 13.5607C13.8341 13.2873 14.2773 13.2873 14.5507 13.5607Z" fill="currentColor" fill-rule="evenodd"/>
+  </symbol>
+  <!-- 评分星 symbol：搬运 references/assets/public icons/ 下评分星资源（逐属性保留 d / fill-rule）；
+       fill 颜色替换为语义 Token：全星 rgb(0,47,167)→var(--o-color-primary1)、默认星 rgb(0,0,0)@0.25→rgb(var(--o-grey-14) / 0.25)，Dark 随主题翻转 -->
+  <symbol id="o-star-full" viewBox="0 0 24 24">
+    <path d="M10.9647 4.65176L9.07894 8.42622L9.07894 8.42622C9.05911 8.46678 9.03387 8.50284 9.00322 8.53259L9.00322 8.53259C8.97618 8.55963 8.94553 8.58217 8.91128 8.6011L5.35252 9.14018L4.54666 9.25557C4.41505 9.2754 4.29246 9.31326 4.18069 9.37096C4.07252 9.42595 3.97517 9.49897 3.88683 9.58911C3.82553 9.65131 3.77145 9.71802 3.72638 9.79014L3.72638 9.79014C3.69212 9.84783 3.66148 9.90823 3.63624 9.97224C3.60919 10.0398 3.58936 10.1093 3.57674 10.1796C3.56232 10.2535 3.55511 10.3292 3.55691 10.4058C3.55872 10.4825 3.56593 10.5564 3.58215 10.6303L3.58215 10.6303C3.59838 10.7006 3.62001 10.77 3.64886 10.8376C3.6759 10.9017 3.70835 10.9621 3.74621 11.0197L3.74621 11.0197C3.79308 11.0892 3.84717 11.1541 3.90846 11.2127L6.95883 14.1515C6.98587 14.1758 7.0075 14.2037 7.02553 14.2335L7.02553 14.2335C7.04176 14.2596 7.05438 14.2876 7.06339 14.3164C7.07421 14.3489 7.08142 14.3804 7.08322 14.4129L7.08322 14.4129C7.08502 14.4453 7.08322 14.4769 7.07781 14.5093L6.35849 18.6579C6.33686 18.7796 6.33325 18.8995 6.35128 19.0167C6.36931 19.1438 6.41077 19.2682 6.47387 19.389C6.51173 19.4584 6.555 19.5224 6.60367 19.5819L6.60367 19.5819L6.60367 19.5819C6.65055 19.6378 6.70283 19.6901 6.76052 19.737C6.8128 19.7802 6.86869 19.8181 6.92818 19.8505C6.99488 19.8893 7.067 19.92 7.14272 19.9443C7.21663 19.9677 7.29055 19.984 7.36626 19.9921C7.43477 20.0002 7.50328 20.002 7.57359 19.9975C7.6475 19.9921 7.71962 19.9813 7.78993 19.9623C7.8386 19.9497 7.88728 19.9335 7.93595 19.9136C7.9648 19.9109 8.13397 19.8502 8.13397 19.8502C8.26663 19.7787 8.41145 19.7138 8.52143 19.6534L11.1774 18.2351L11.8048 17.9106C11.8336 17.8944 11.8643 17.8835 11.8967 17.8754C11.931 17.8664 11.9652 17.8628 12.0013 17.8628C12.0482 17.8628 12.0932 17.8691 12.1347 17.8835C12.1563 17.8898 12.1762 17.8989 12.196 17.9088L12.3492 17.9899L15.6646 19.8064C15.7674 19.8623 15.8738 19.9019 15.9837 19.9254L15.9837 19.9254C16.0414 19.9371 16.0991 19.9443 16.1568 19.947C16.2289 19.9695 16.301 19.9849 16.3749 19.993L16.3749 19.993C16.4813 20.0047 16.5895 20.002 16.6994 19.9831C16.786 19.9686 16.8689 19.9452 16.9464 19.9127C17.0095 19.8875 17.069 19.8569 17.1267 19.8199C17.1916 19.7793 17.2493 19.7334 17.3034 19.6829C17.3575 19.6324 17.4043 19.5774 17.4476 19.517C17.4945 19.4512 17.5341 19.3827 17.5666 19.3106L17.5666 19.3106C17.5936 19.2484 17.6153 19.1835 17.6315 19.1158C17.6477 19.0455 17.6585 18.9752 17.6603 18.904C17.664 18.8229 17.6585 18.7408 17.6441 18.6588L16.9248 14.5093C16.9194 14.4778 16.9176 14.4462 16.9194 14.4147C16.9212 14.3822 16.9284 14.3489 16.9392 14.3164C16.9482 14.2876 16.9609 14.2605 16.9753 14.2344L16.9753 14.2344C16.9951 14.2046 17.0167 14.1767 17.0438 14.1515L20.0923 11.2136C20.1915 11.1198 20.269 11.0152 20.3267 10.8998C20.379 10.7944 20.4151 10.6799 20.4331 10.5573C20.4439 10.4744 20.4475 10.3923 20.4421 10.3112C20.4367 10.2409 20.4259 10.1706 20.4078 10.1002C20.3898 10.0335 20.3664 9.96953 20.3375 9.90823C20.3051 9.83611 20.2636 9.76851 20.2149 9.7036C20.1699 9.6441 20.1194 9.59001 20.0653 9.54043L20.0653 9.54043C20.0112 9.49175 19.9517 9.44758 19.8868 9.40882C19.8291 9.37456 19.7678 9.34481 19.7065 9.32138C19.6254 9.28982 19.5425 9.26819 19.456 9.25557L15.6394 8.70838L15.1833 8.63986C15.1238 8.62274 15.0697 8.59569 15.0264 8.55873C14.985 8.52357 14.9507 8.4794 14.9237 8.42622L13.0379 4.65086C12.9784 4.53547 12.9063 4.43451 12.8198 4.34797L12.8198 4.34797C12.7314 4.26143 12.6287 4.18931 12.5133 4.13252C12.4845 4.11899 12.4574 4.10637 12.4304 4.09556C12.3333 4.03977 12.2244 4.01604 12.1126 4.01067L12.0608 4C12.0085 4 11.9562 4.00361 11.9058 4.01082C11.8607 4.01713 11.8156 4.02524 11.7705 4.03786C11.6822 4.05499 11.5993 4.08203 11.52 4.11809C11.446 4.15145 11.3757 4.19291 11.3108 4.24159C11.2387 4.29388 11.1756 4.35247 11.1215 4.41648L11.1197 4.41738C11.0602 4.4877 11.008 4.56612 10.9647 4.65176Z" fill="var(--o-color-primary1)" fill-rule="evenodd"/>
+  </symbol>
+  <symbol id="o-star-default" viewBox="0 0 24 24">
+    <path d="M12.5169 4.11902C12.6394 4.17853 12.7444 4.25379 12.8354 4.34393C12.9212 4.43056 12.9929 4.5312 13.0507 4.64585L14.9339 8.4159C14.9461 8.44215 14.9619 8.46578 14.9794 8.48766C15.0021 8.51479 15.0266 8.53842 15.0564 8.55942C15.0809 8.57693 15.1071 8.5918 15.1351 8.60405C15.1667 8.61718 15.1999 8.62593 15.2349 8.63118L19.4476 9.2359C19.5333 9.24815 19.6156 9.26915 19.6961 9.29891C19.7608 9.32341 19.8239 9.35404 19.8851 9.38992C19.9499 9.4293 20.0094 9.47393 20.0654 9.52381C20.1214 9.57282 20.1704 9.62795 20.2176 9.68921C20.2666 9.75397 20.3086 9.82311 20.3419 9.89487C20.3717 9.95788 20.3944 10.0226 20.4119 10.0909C20.4312 10.1618 20.4434 10.2327 20.4487 10.3053C20.4539 10.3867 20.4504 10.4698 20.4382 10.553C20.4207 10.6807 20.3822 10.7989 20.3279 10.9083C20.2701 11.022 20.1931 11.1253 20.0951 11.2189L17.0481 14.1532C17.0218 14.1777 17.0008 14.204 16.9833 14.2338C16.9693 14.2583 16.9571 14.2845 16.9483 14.3116C16.9378 14.3423 16.9308 14.3738 16.9291 14.4044C16.9291 14.4123 16.9273 14.4202 16.9273 14.428C16.9273 14.4508 16.9308 14.4735 16.9343 14.4963L17.6536 18.64C17.6676 18.7232 17.6729 18.8063 17.6694 18.8886C17.6659 18.9603 17.6571 19.0321 17.6396 19.103C17.6239 19.1712 17.6011 19.2369 17.5731 19.3008C17.5416 19.3734 17.5014 19.4434 17.4541 19.5099C17.4104 19.5712 17.3614 19.6281 17.3071 19.6788C17.2529 19.7296 17.1933 19.776 17.1286 19.8162C17.0691 19.8538 17.0078 19.8862 16.9431 19.9125C16.8643 19.944 16.7821 19.9676 16.6963 19.9825C16.565 20.0044 16.4373 20.0052 16.313 19.986C16.1905 19.9659 16.0715 19.9265 15.956 19.8661L12.1896 17.9102C12.1616 17.8953 12.1319 17.8839 12.1021 17.8769C12.0689 17.8682 12.0356 17.8638 12.0006 17.8638C11.9656 17.8638 11.9323 17.8682 11.8991 17.8769C11.8693 17.8839 11.8413 17.8953 11.8133 17.9102L8.04522 19.8661C7.97171 19.9046 7.89645 19.9343 7.81769 19.9562C7.74769 19.9755 7.67418 19.9886 7.60067 19.9947C7.52717 20.0009 7.45541 20 7.38365 19.993C7.30664 19.9851 7.23139 19.9694 7.15613 19.9466C7.07737 19.923 7.00386 19.8915 6.93211 19.8521C6.8726 19.8188 6.81485 19.7803 6.76059 19.7366C6.70284 19.6893 6.64858 19.6359 6.60133 19.579C6.54882 19.5178 6.50507 19.4513 6.46656 19.3795C6.40356 19.2622 6.3633 19.1415 6.34405 19.0172C6.3248 18.8947 6.32655 18.7687 6.34755 18.64L7.06687 14.4963C7.07212 14.4657 7.07387 14.435 7.07212 14.4044C7.07037 14.3738 7.06337 14.3423 7.05462 14.3116C7.04412 14.2845 7.03362 14.2583 7.01787 14.2338C7.00036 14.204 6.97936 14.1777 6.95486 14.1532L3.90607 11.2189C3.84306 11.1577 3.78705 11.0912 3.74155 11.0203C3.70305 10.9625 3.66979 10.9021 3.64354 10.8374C3.61379 10.7691 3.59104 10.7 3.57703 10.6282C3.56128 10.5538 3.55253 10.4777 3.55078 10.3998C3.54903 10.3219 3.55603 10.2458 3.57003 10.1705C3.58403 10.0996 3.60504 10.0296 3.63129 9.9605C3.65754 9.89574 3.68904 9.83361 3.72405 9.77498C3.76955 9.70234 3.82381 9.63496 3.88506 9.57282C3.97607 9.48093 4.07583 9.40742 4.18434 9.35141C4.2981 9.29366 4.42062 9.25515 4.55363 9.2359L8.76628 8.63118C8.80129 8.62593 8.83454 8.61718 8.86604 8.60405C8.89405 8.5918 8.9203 8.57693 8.9448 8.55942C8.97455 8.53842 8.99906 8.51479 9.02181 8.48766C9.03931 8.46578 9.05506 8.44215 9.06731 8.4159L10.9522 4.64585C10.9872 4.57321 11.031 4.50582 11.08 4.44282C11.1273 4.38418 11.1798 4.3308 11.2375 4.28092C11.29 4.23628 11.346 4.19603 11.4055 4.16102C11.4738 4.12077 11.5491 4.08751 11.6261 4.06126C11.6996 4.03676 11.7748 4.01925 11.8518 4.00963C11.9236 4 11.9953 3.99737 12.0689 4.00175C12.1441 4.00613 12.2159 4.0175 12.2876 4.03501C12.3664 4.05513 12.4434 4.08314 12.5169 4.11902ZM9.9704 9.21402C10.0369 9.13176 10.0929 9.04162 10.1419 8.9436L12.0006 5.22256L13.8628 8.94535L13.9573 9.11163L13.959 9.11338C14.0168 9.20002 14.0833 9.28053 14.1586 9.35666C14.2408 9.43893 14.3318 9.51244 14.4333 9.57632C14.5278 9.63583 14.6258 9.68396 14.7256 9.72159C14.7606 9.73472 14.7956 9.7461 14.8306 9.7566L14.8324 9.75747C14.9076 9.77935 14.9846 9.79598 15.0634 9.80736L19.2218 10.4042L16.2115 13.3017L16.089 13.4365L16.0872 13.4374L16.0802 13.4453C16.0505 13.4829 16.0207 13.5223 15.9945 13.5625C15.9577 13.6159 15.9245 13.6719 15.8965 13.7297C15.8475 13.8286 15.809 13.9301 15.781 14.0334C15.753 14.1462 15.7355 14.2565 15.732 14.3642C15.7285 14.4315 15.7302 14.4989 15.7372 14.5654C15.7407 14.6101 15.746 14.6547 15.7547 14.6985L16.4635 18.7888L12.7444 16.8574L12.5642 16.7778L12.5607 16.776C12.4574 16.7375 12.3524 16.7104 12.2474 16.6946C12.1371 16.6771 12.0216 16.6719 11.9026 16.6789C11.8693 16.6815 11.8378 16.6841 11.8046 16.6876C11.7241 16.6972 11.6436 16.713 11.5631 16.7358C11.458 16.7655 11.3565 16.8058 11.2568 16.8574L7.53942 18.7888L8.24823 14.6985L8.27099 14.491C8.27449 14.3834 8.26749 14.281 8.25174 14.1839C8.23248 14.0692 8.20273 13.9598 8.16073 13.8548C8.11872 13.7516 8.07147 13.657 8.01371 13.5713C7.95071 13.475 7.87545 13.3849 7.78794 13.3009L4.7794 10.4042L8.93955 9.80823L9.12507 9.76885L9.13207 9.76797C9.24058 9.73822 9.34734 9.69709 9.4506 9.64371C9.54686 9.59382 9.63787 9.53432 9.72363 9.46431C9.80413 9.40042 9.87589 9.32954 9.9389 9.25252C9.9494 9.24115 9.95815 9.2289 9.96865 9.21664L9.9704 9.21402Z" fill="rgb(var(--o-grey-14) / 0.25)" fill-rule="evenodd"/>
+  </symbol>
+</svg>
+<body>
+<header class="chk-topbar">
+  <strong>ODialog 验收页</strong>
+  <span><span id="chk-vp">—</span>px · 档位 <strong id="chk-tier">—</strong><span class="chk-topbar__detail" id="chk-tier-detail"></span></span>
+  <span class="chk-space"></span>
+  <button class="chk-btn-mini" id="chk-dark" type="button">切换 Dark</button>
+</header>
+
+<main class="chk-page">
+  <!-- ============ §1 响应式规则表 ============ -->
+  <section class="chk-section" id="s1">
+    <h2 class="chk-title">一、五档响应式规则表（交付稿全文转录）</h2>
+    <p class="chk-desc">模态弹窗适配规则，尺寸百分比以屏幕尺寸为参照物；非模态弹窗尺寸可自定义。圆角「平直」= 鲲鹏/欧拉/高斯/灵衢口径，「昇腾」= 昇腾/昇思口径。</p>
+    <div class="chk-table-wrap">
+      <table class="chk-table">
+        <thead>
+          <tr><th>档位</th><th>尺寸</th><th>宽度（栅格挂靠）</th><th>高度范围</th><th>标题</th><th>正文</th><th>内边距</th><th>圆角（平直）</th><th>圆角（昇腾）</th></tr>
+        </thead>
+        <tbody>
+          <tr><td rowspan="4">≥1681</td><td>XL</td><td>24 栅格 / 占 16 列</td><td>520px～780px</td><td rowspan="4">24px / 32</td><td rowspan="4">16px / 24</td><td rowspan="4">32px</td><td rowspan="4">4px</td><td rowspan="4">16px</td></tr>
+          <tr><td>L</td><td>24 栅格 / 占 14 列</td><td>424px～780px</td></tr>
+          <tr><td>M</td><td>24 栅格 / 占 10 列</td><td>328px～480px</td></tr>
+          <tr><td>S</td><td>24 栅格 / 占 6 列</td><td>224px～272px</td></tr>
+          <tr><td rowspan="4">1201~1680</td><td>XL</td><td>24 栅格 / 占 18 列</td><td>65%～80%</td><td rowspan="4">20px / 28</td><td rowspan="4">14px / 22</td><td rowspan="4">24px</td><td rowspan="4">4px</td><td rowspan="4">12px</td></tr>
+          <tr><td>L</td><td>24 栅格 / 占 14 列</td><td>50%～80%</td></tr>
+          <tr><td>M</td><td>24 栅格 / 占 10 列</td><td>35%～80%</td></tr>
+          <tr><td>S</td><td>24 栅格 / 占 6 列</td><td>20%～50%</td></tr>
+          <tr><td rowspan="4">841~1200</td><td>XL</td><td>12 栅格 / 占 10 列</td><td>65%～80%</td><td rowspan="4">18px / 26</td><td rowspan="4">14px / 22</td><td rowspan="4">16px</td><td rowspan="4">4px</td><td rowspan="4">8px</td></tr>
+          <tr><td>L</td><td>12 栅格 / 占 8 列</td><td>50%～80%</td></tr>
+          <tr><td>M</td><td>12 栅格 / 占 6 列</td><td>128px～最大 80%</td></tr>
+          <tr><td>S</td><td>12 栅格 / 占 4 列</td><td>128px～最大 80%</td></tr>
+          <tr><td rowspan="4">601~840</td><td>XL</td><td>全页面</td><td>全页面</td><td rowspan="4">18px / 26</td><td rowspan="4">14px / 22</td><td rowspan="4">16px</td><td rowspan="4">4px</td><td rowspan="4">8px</td></tr>
+          <tr><td>L</td><td>全页面</td><td>全页面</td></tr>
+          <tr><td>M</td><td>8 栅格 / 占 6 列</td><td>128px～最大 80%</td></tr>
+          <tr><td>S</td><td>8 栅格 / 占 6 列</td><td>128px～最大 80%</td></tr>
+          <tr><td rowspan="4">340~600</td><td>XL</td><td>全页面</td><td>全页面</td><td rowspan="4">18px / 26</td><td rowspan="4">14px / 22</td><td rowspan="4">16px</td><td rowspan="4">8px（设计稿直值）</td><td rowspan="4">8px</td></tr>
+          <tr><td>L</td><td>全页面</td><td>全页面</td></tr>
+          <tr><td>M</td><td>4 栅格 / 占 4 列（满宽）</td><td>128px～最大 65%</td></tr>
+          <tr><td>S</td><td>4 栅格 / 占 4 列（满宽）</td><td>128px～最大 65%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ §2 尺寸变体 ============ -->
+  <section class="chk-section" id="s2">
+    <h2 class="chk-title">二、尺寸变体 S / M / L / XL（固定 ≥1681 档桌面形态）</h2>
+    <p class="chk-desc">四个面板固定按交付稿 ≥1681 档渲染：内边距 32px、标题 24px/32、正文 16px/24、圆角 4px；宽度为 1920 基准 24 栅格下 N 列的折算值（XL=1184 / L=1032 / M=728 / S=424px）。面板宽于窗口时可在展台内横向滚动查看完整面板；断点适配行为在 §5 随视口实时验收。</p>
+    <div class="chk-grid2">
+      <section>
+        <div class="chk-stage">
+          <div class="o-dialog o-dialog--xl o-dialog--static" role="presentation">
+            <button class="o-dialog__close" type="button" tabindex="-1" aria-label="关闭"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#o-icon-close"/></svg><!-- 关闭图标：references/assets/public icons/icon-关闭.svg --></button>
+            <div class="o-dialog__header">XL 弹窗</div>
+            <div class="o-dialog__body">宽度：24 栅格 / 占 16 列。内容区域高度范围参考映射规则，内容区间自适应，超出则出现滚动条。模态弹窗在 PC 端、包含 Pad 设备上的对齐方式为水平、垂直居中显示。</div>
+            <div class="o-dialog__footer">
+              <button class="o-button o-button--solid" type="button" tabindex="-1">确定</button>
+              <button class="o-button o-button--outline" type="button" tabindex="-1">取消</button>
+            </div>
+          </div>
+        </div>
+        <p class="chk-caption">XL —— <code>--o-r-grid-16</code>（≥1681 占 16 列；1201~1680 占 18 列；841~1200 占 10 列；601~840 全页面）· 高度 ≥1681 档 520px～780px</p>
+      </section>
+      <section>
+        <div class="chk-stage">
+          <div class="o-dialog o-dialog--l o-dialog--static" role="presentation">
+            <button class="o-dialog__close" type="button" tabindex="-1" aria-label="关闭"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#o-icon-close"/></svg><!-- 关闭图标：references/assets/public icons/icon-关闭.svg --></button>
+            <div class="o-dialog__header">L 弹窗</div>
+            <div class="o-dialog__body">宽度：24 栅格 / 占 14 列。当内容较多的输入类、筛选类操作，可使用全屏样式的对话框弹窗。</div>
+            <div class="o-dialog__footer">
+              <button class="o-button o-button--solid" type="button" tabindex="-1">确定</button>
+              <button class="o-button o-button--outline" type="button" tabindex="-1">取消</button>
+            </div>
+          </div>
+        </div>
+        <p class="chk-caption">L —— <code>--o-r-grid-14</code>（≥1681 与 1201~1680 均占 14 列；841~1200 占 8 列；601~840 全页面）· 高度 ≥1681 档 424px～780px</p>
+      </section>
+      <section>
+        <div class="chk-stage chk-stage--low">
+          <div class="o-dialog o-dialog--m o-dialog--static" role="presentation">
+            <button class="o-dialog__close" type="button" tabindex="-1" aria-label="关闭"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#o-icon-close"/></svg><!-- 关闭图标：references/assets/public icons/icon-关闭.svg --></button>
+            <div class="o-dialog__header">M 弹窗</div>
+            <div class="o-dialog__body">宽度：24 栅格 / 占 10 列。适合大多数场景（确认框、信息展示）。</div>
+            <div class="o-dialog__footer">
+              <button class="o-button o-button--solid" type="button" tabindex="-1">确定</button>
+              <button class="o-button o-button--outline" type="button" tabindex="-1">取消</button>
+            </div>
+          </div>
+        </div>
+        <p class="chk-caption">M —— <code>--o-r-grid-10</code>（≥1681 与 1201~1680 均占 10 列；841~1200 占 6 列；601~840 占 6/8 列；340~600 满宽）· 高度 ≥1681 档 328px～480px</p>
+      </section>
+      <section>
+        <div class="chk-stage chk-stage--low">
+          <div class="o-dialog o-dialog--s o-dialog--static" role="presentation">
+            <button class="o-dialog__close" type="button" tabindex="-1" aria-label="关闭"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#o-icon-close"/></svg><!-- 关闭图标：references/assets/public icons/icon-关闭.svg --></button>
+            <div class="o-dialog__header">S 弹窗</div>
+            <div class="o-dialog__body">宽度：24 栅格 / 占 6 列。适合简单确认、简短提示。</div>
+            <div class="o-dialog__footer">
+              <button class="o-button o-button--solid" type="button" tabindex="-1">确定</button>
+              <button class="o-button o-button--outline" type="button" tabindex="-1">取消</button>
+            </div>
+          </div>
+        </div>
+        <p class="chk-caption">S —— <code>--o-r-grid-6</code>（≥1681 与 1201~1680 均占 6 列；841~1200 占 4/12 列；601~840 占 6/8 列；340~600 满宽）· 高度 ≥1681 档 224px～272px</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ §3 内容四分类 ============ -->
+  <section class="chk-section" id="s3">
+    <h2 class="chk-title">三、内容四分类（交付稿示例还原）</h2>
+    <p class="chk-desc">确认类示例为交付稿 1:1 标注实例的逐值还原（面板内边距 32px、标题居中、正文左对齐、按钮组居中、主按钮在左）。</p>
+    <div class="chk-grid2">
+      <section>
+        <div class="chk-stage chk-stage--low">
+          <div class="o-dialog o-dialog--m o-dialog--static">
+            <button class="o-dialog__close" type="button" tabindex="-1" aria-label="关闭"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#o-icon-close"/></svg><!-- 关闭图标：references/assets/public icons/icon-关闭.svg --></button>
+            <div class="o-dialog__header">关闭工单</div>
+            <div class="o-dialog__body">很高兴解决您的问题，提交后工单将被关闭，确认是否提交？</div>
+            <div class="o-dialog__footer">
+              <button class="o-button o-button--solid" type="button" tabindex="-1">确认</button>
+              <button class="o-button o-button--outline" type="button" tabindex="-1">取消</button>
+            </div>
+          </div>
+        </div>
+        <p class="chk-caption">确认类（交付稿 1:1 示例：关闭工单）——按钮「确认（实心）」在左、「取消（描边）」在右，PC 口径主按钮在左</p>
+      </section>
+      <section>
+        <div class="chk-stage chk-stage--low">
+          <div class="o-dialog o-dialog--m o-dialog--static">
+            <div class="o-dialog__header">新增团队成员</div>
+            <div class="o-dialog__body">
+              <div class="o-field">
+                <label class="o-field__label" for="chk-input-demo">成员名称<span class="o-field__required">*</span></label>
+                <input class="o-input o-field__input" id="chk-input-demo" type="text" placeholder="请输入成员名称" />
+                <p class="o-field__hint">提示语：成员名称创建后不可修改</p>
+              </div>
+            </div>
+            <div class="o-dialog__footer">
+              <button class="o-button o-button--solid" type="button" tabindex="-1">确定</button>
+              <button class="o-button o-button--outline" type="button" tabindex="-1">取消</button>
+            </div>
+          </div>
+        </div>
+        <p class="chk-caption">操作类（表单）——内容区组合 OInput 控件，操作按钮「确定、取消」，消失方式：点击按钮或关闭图标</p>
+      </section>
+      <section>
+        <div class="chk-stage chk-stage--low">
+          <div class="o-dialog o-dialog--m o-dialog--static">
+            <button class="o-dialog__close" type="button" tabindex="-1" aria-label="关闭"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#o-icon-close"/></svg><!-- 关闭图标：references/assets/public icons/icon-关闭.svg --></button>
+            <div class="o-dialog__header">提示</div>
+            <div class="o-dialog__body">您的工单已提交，工程师将在 1 个工作日内给您答复。</div>
+            <div class="o-dialog__footer">
+              <button class="o-button o-button--solid" type="button" tabindex="-1">我知道了</button>
+            </div>
+          </div>
+        </div>
+        <p class="chk-caption">提示类（PC）——信息提示，单按钮「确定 / 我知道了」，消失方式：点击操作按钮或关闭图标</p>
+      </section>
+      <section>
+        <div class="chk-op-stage">
+          <div class="chk-op-wrap">
+            <!-- 运营类尺寸可自定义，此处示意 10 列；运营类通常无标题区，纯内容 + 外置关闭 -->
+            <div class="o-dialog o-dialog--m o-dialog--static">
+              <div class="o-dialog__body">
+                <p>运营活动 · 荣誉达成</p>
+                <p>恭喜您达成「社区贡献者」荣誉，点击弹窗进入对应页面领取徽章。</p>
+              </div>
+            </div>
+            <button class="o-dialog__close o-dialog__close--outside" type="button" tabindex="-1" aria-label="关闭"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 3 L21 21 M21 3 L3 21" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg><!-- X 字形 20×20，白色 @ 0.8，距面板右缘 16px --></button>
+          </div>
+        </div>
+        <p class="chk-caption">运营类（PC）——关闭按钮位于弹窗外部右上（距面板 16px、白色图标浮于蒙层）；点击整个弹窗进入对应页面</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ §4 移动端形态 ============ -->
+  <section class="chk-section" id="s4">
+    <h2 class="chk-title">四、移动端形态（≤600 档 · 360px 舞台恒按手机档取值）</h2>
+    <p class="chk-desc">对话框弹窗默认为紧凑底部面板：距屏幕下、左、右各 24px，内容居中；半屏弹窗为全宽贴底面板（仅顶部圆角），整个高度不超过屏幕的 80%，标题居中、内容左对齐；两者按钮一律为文本按钮（并排等分、中间 1px 分隔线）。运营弹窗垂直居中、关闭按钮位于面板下方 8px。点击蒙层收起（移动端消失方式）。</p>
+    <div class="chk-grid2">
+      <section>
+        <div class="chk-phone" id="chk-phone-dialog">
+          <div class="chk-phone-layer chk-phone-layer--sheet" data-phone-layer>
+            <div class="o-dialog o-dialog--sheet" role="dialog" aria-modal="true">
+              <div class="o-dialog__body">确认删除该工单？删除后将不可恢复</div>
+              <div class="o-dialog__footer o-dialog__footer--text">
+                <button class="o-textbtn" type="button" data-phone-close>取消</button>
+                <span class="o-textbtn-divider" aria-hidden="true"></span>
+                <button class="o-textbtn o-textbtn--danger" type="button" data-phone-close>删除</button>
+              </div>
+            </div>
+          </div>
+          <div class="chk-actions"><button class="chk-btn-mini" type="button" data-phone-open>打开对话框弹窗</button></div>
+        </div>
+        <p class="chk-caption">对话框弹窗（默认形态）——底部滑入的紧凑面板，距屏幕下、左、右各 24px；内容居中；文本按钮「取消 | 删除」中间 1px 分隔线，删除为危险色文字（交付稿 #e60012 → --o-color-danger1）。内容较多的输入类、筛选类操作才用全屏样式。</p>
+      </section>
+      <section>
+        <div class="chk-phone" id="chk-phone-half">
+          <div class="chk-phone-layer" data-phone-layer>
+            <div class="o-dialog o-dialog--half" role="dialog" aria-modal="true">
+              <div class="o-dialog__header">不满意</div>
+              <div class="o-dialog__body">
+                <!-- 评分星组：assets/public icons/ 评分星资源（全星/默认/半星三档），逐属性搬运 -->
+                <div class="o-stars" aria-label="评分 3 星">
+                  <svg class="o-star o-star--on" viewBox="0 0 24 24" aria-hidden="true"><use href="#o-star-full"/></svg><!-- 评分星（实）：assets/public icons/icon-评分星全星.svg -->
+                  <svg class="o-star o-star--on" viewBox="0 0 24 24" aria-hidden="true"><use href="#o-star-full"/></svg><!-- 评分星（实）：assets/public icons/icon-评分星全星.svg -->
+                  <svg class="o-star o-star--on" viewBox="0 0 24 24" aria-hidden="true"><use href="#o-star-full"/></svg><!-- 评分星（实）：assets/public icons/icon-评分星全星.svg -->
+                  <svg class="o-star o-star--off" viewBox="0 0 24 24" aria-hidden="true"><use href="#o-star-default"/></svg><!-- 评分星（默认）：assets/public icons/icon-评分星默认.svg -->
+                  <svg class="o-star o-star--off" viewBox="0 0 24 24" aria-hidden="true"><use href="#o-star-default"/></svg><!-- 评分星（默认）：assets/public icons/icon-评分星默认.svg -->
+                </div>
+                <div class="o-textarea-demo">
+                  <textarea placeholder="请输入您不太满意的原因" aria-label="请输入您不太满意的原因"></textarea>
+                  <span class="o-textarea-demo__count">0/200</span>
+                </div>
+                <p class="o-dialog__hint-line">感谢您的反馈，如需帮助可<a href="#" onclick="return false">在线提单</a></p>
+              </div>
+              <div class="o-dialog__footer o-dialog__footer--text">
+                <button class="o-textbtn" type="button" data-phone-close>取消</button>
+                <span class="o-textbtn-divider" aria-hidden="true"></span>
+                <button class="o-textbtn" type="button" data-phone-close>确定</button>
+              </div>
+            </div>
+          </div>
+          <div class="chk-actions"><button class="chk-btn-mini" type="button" data-phone-open>打开半屏弹窗</button></div>
+        </div>
+        <p class="chk-caption">半屏弹窗——全宽贴底面板（左右贴边、底部贴底、仅顶部圆角 8px），整个高度不超过屏幕的 80%；标题居中、内容左对齐；文本按钮「取消 | 确定」中间 1px 分隔线，点蒙层或按钮消失。承载段落式文本输入、评分、长文本辅助信息（如活动规则）等关联操作。</p>
+      </section>
+      <section>
+        <div class="chk-phone" id="chk-phone-op">
+          <div class="chk-phone-layer" data-phone-layer>
+            <div class="o-dialog o-dialog--phone-center" role="dialog" aria-modal="true">
+              <div class="o-dialog__body">运营活动 · 签到有礼<br />连续签到 7 天可领取代金券。</div>
+              <button class="o-dialog__close o-dialog__close--below" type="button" data-phone-close aria-label="关闭"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M9 9 L15 15 M15 9 L9 15" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg><!-- 白描边圆圈 + 白 X（交付稿移动端运营形态） --></button>
+            </div>
+          </div>
+          <div class="chk-actions"><button class="chk-btn-mini" type="button" data-phone-open>打开运营弹窗</button></div>
+        </div>
+        <p class="chk-caption">运营弹窗（移动端）——垂直居中对齐、宽度按栅格自定义、高度 320px～468px、关闭按钮位于面板下方 8px 居中</p>
+      </section>
+    </div>
+    <p class="chk-note">真机行为：视口 ≤600px 时，§5 的交互演示弹窗同样按移动端形态呈现（底部对齐 + 距屏幕下/左/右 24px + 文本按钮页脚 + 直值圆角 8px），可与舞台对照验收。</p>
+  </section>
+
+  <!-- ============ §5 交互演示 ============ -->
+  <section class="chk-section" id="s5">
+    <h2 class="chk-title">五、交互演示（PC 交互行为 · 随视口档位联动）</h2>
+    <p class="chk-desc">PC 形态（≥601px）：胶囊按钮页脚、模态点蒙层不关闭；ESC 关闭为演示便利，规范未标注。视口 ≤600px 自动切换为移动端形态：文本按钮页脚、蒙层可点击关闭、弹窗距屏幕底部 24px。</p>
+    <div class="chk-actions">
+      <button class="o-button o-button--solid" type="button" data-open="chk-dlg-confirm">确认类 · 操作确认</button>
+      <button class="o-button o-button--solid" type="button" data-open="chk-dlg-perm">确认类 · 权限确认</button>
+      <button class="o-button o-button--outline" type="button" data-open="chk-dlg-form">操作类 · 表单</button>
+      <button class="o-button o-button--outline" type="button" data-open="chk-dlg-tip">提示类 · 我知道了</button>
+      <button class="o-button o-button--outline" type="button" data-open="chk-dlg-op">运营类 · 外置关闭</button>
+    </div>
+  </section>
+
+  <!-- ============ §6 自检面板 ============ -->
+  <section class="chk-section" id="s6">
+    <h2 class="chk-title">六、自检面板（getBoundingClientRect 实测）</h2>
+    <details class="chk-selftest" id="chk-selftest">
+      <summary>展开并运行实测——逐条核对「确认类（关闭工单）」示例的几何值与规范一致</summary>
+      <ul class="chk-selftest__list" id="chk-selftest-list"></ul>
+      <p class="chk-note">实测口径：行盒间距（rect 差值）；展台固定 ≥1681 档桌面形态，期望值为规范常量。</p>
+    </details>
+  </section>
+</main>
+
+<!-- ============ 交互演示弹窗层（fixed，随视口档位联动） ============ -->
+<div class="o-dialog-layer" id="chk-dlg-confirm">
+  <div class="o-dialog o-dialog--m" role="dialog" aria-modal="true" aria-labelledby="chk-dlg-confirm-title">
+    <button class="o-dialog__close" type="button" data-close="chk-dlg-confirm" aria-label="关闭"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#o-icon-close"/></svg><!-- 关闭图标：references/assets/public icons/icon-关闭.svg --></button>
+    <div class="o-dialog__header" id="chk-dlg-confirm-title">关闭工单</div>
+    <div class="o-dialog__body">很高兴解决您的问题，提交后工单将被关闭，确认是否提交？</div>
+    <div class="o-dialog__footer">
+      <button class="o-button o-button--solid" type="button" data-close="chk-dlg-confirm">确认</button>
+      <button class="o-button o-button--outline" type="button" data-close="chk-dlg-confirm">取消</button>
+    </div>
+    <div class="o-dialog__footer o-dialog__footer--text">
+      <button class="o-textbtn" type="button" data-close="chk-dlg-confirm">取消</button>
+      <span class="o-textbtn-divider" aria-hidden="true"></span>
+      <button class="o-textbtn" type="button" data-close="chk-dlg-confirm">确认</button>
+    </div>
+  </div>
+</div>
+<div class="o-dialog-layer" id="chk-dlg-perm">
+  <div class="o-dialog o-dialog--m" role="dialog" aria-modal="true" aria-labelledby="chk-dlg-perm-title">
+    <button class="o-dialog__close" type="button" data-close="chk-dlg-perm" aria-label="关闭"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#o-icon-close"/></svg><!-- 关闭图标：references/assets/public icons/icon-关闭.svg --></button>
+    <div class="o-dialog__header" id="chk-dlg-perm-title">服务协议</div>
+    <div class="o-dialog__body">继续操作前请阅读并同意《社区服务协议》，同意后将作为后续操作的前提条件。</div>
+    <div class="o-dialog__footer">
+      <button class="o-button o-button--solid" type="button" data-close="chk-dlg-perm">同意</button>
+    </div>
+    <div class="o-dialog__footer o-dialog__footer--text">
+      <button class="o-textbtn" type="button" data-close="chk-dlg-perm">同意</button>
+    </div>
+  </div>
+</div>
+<div class="o-dialog-layer" id="chk-dlg-form">
+  <div class="o-dialog o-dialog--m" role="dialog" aria-modal="true" aria-labelledby="chk-dlg-form-title">
+    <button class="o-dialog__close" type="button" data-close="chk-dlg-form" aria-label="关闭"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#o-icon-close"/></svg><!-- 关闭图标：references/assets/public icons/icon-关闭.svg --></button>
+    <div class="o-dialog__header" id="chk-dlg-form-title">新增团队成员</div>
+    <div class="o-dialog__body">
+      <div class="o-field">
+        <label class="o-field__label" for="chk-input-form">成员名称<span class="o-field__required">*</span></label>
+        <input class="o-input o-field__input" id="chk-input-form" type="text" placeholder="请输入成员名称" />
+        <p class="o-field__hint">提示语：成员名称创建后不可修改</p>
+      </div>
+    </div>
+    <div class="o-dialog__footer">
+      <button class="o-button o-button--solid" type="button" data-close="chk-dlg-form">确定</button>
+      <button class="o-button o-button--outline" type="button" data-close="chk-dlg-form">取消</button>
+    </div>
+    <div class="o-dialog__footer o-dialog__footer--text">
+      <button class="o-textbtn" type="button" data-close="chk-dlg-form">取消</button>
+      <span class="o-textbtn-divider" aria-hidden="true"></span>
+      <button class="o-textbtn" type="button" data-close="chk-dlg-form">确定</button>
+    </div>
+  </div>
+</div>
+<div class="o-dialog-layer" id="chk-dlg-tip">
+  <div class="o-dialog o-dialog--m" role="dialog" aria-modal="true" aria-labelledby="chk-dlg-tip-title">
+    <button class="o-dialog__close" type="button" data-close="chk-dlg-tip" aria-label="关闭"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#o-icon-close"/></svg><!-- 关闭图标：references/assets/public icons/icon-关闭.svg --></button>
+    <div class="o-dialog__header" id="chk-dlg-tip-title">提示</div>
+    <div class="o-dialog__body">您的工单已提交，工程师将在 1 个工作日内给您答复。</div>
+    <div class="o-dialog__footer">
+      <button class="o-button o-button--solid" type="button" data-close="chk-dlg-tip">我知道了</button>
+    </div>
+    <div class="o-dialog__footer o-dialog__footer--text">
+      <button class="o-textbtn" type="button" data-close="chk-dlg-tip">我知道了</button>
+    </div>
+  </div>
+</div>
+<div class="o-dialog-layer" id="chk-dlg-op">
+  <div class="o-dialog o-dialog--m" role="dialog" aria-modal="true" data-op>
+    <div class="o-dialog__body">
+      <p>运营活动 · 荣誉达成</p>
+      <p>恭喜您达成「社区贡献者」荣誉，点击弹窗进入对应页面领取徽章。</p>
+    </div>
+    <button class="o-dialog__close o-dialog__close--outside" type="button" data-close="chk-dlg-op" aria-label="关闭"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 3 L21 21 M21 3 L3 21" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></button>
+  </div>
+</div>
+<div class="chk-toast" id="chk-toast"></div>
+
+<script>
+/* ============================================================
+   验收页脚本：档位指示 / Dark 切换 / 交互演示 / 自检实测
+   ============================================================ */
+(function () {
+  'use strict';
+  var TIER_NAMES = { t1: '≥1681', t2: '1201~1680', t3: '841~1200', t4: '601~840', t5: '340~600' };
+  /* 交付稿逐档期望值（与 dialog.md 五档表一致；字号/内边距/圆角随档） */
+  var SPEC = {
+    t1: { padding: 32, titleSize: 24, titleLine: 32, bodySize: 16, bodyLine: 24, radius: 4, titleToken: 'h2 (24/32)', bodyToken: 'text1 (16/24)', m: { min: 328, max: 480 } },
+    t2: { padding: 24, titleSize: 20, titleLine: 28, bodySize: 14, bodyLine: 22, radius: 4, titleToken: 'h4 (20/28)', bodyToken: 'tip1 (14/22)' },
+    t3: { padding: 16, titleSize: 18, titleLine: 26, bodySize: 14, bodyLine: 22, radius: 4, titleToken: 'text2 (18/26)', bodyToken: 'tip1 (14/22)' },
+    t4: { padding: 16, titleSize: 18, titleLine: 26, bodySize: 14, bodyLine: 22, radius: 4, titleToken: 'text2 (18/26)', bodyToken: 'tip1 (14/22)' },
+    t5: { padding: 16, titleSize: 18, titleLine: 26, bodySize: 14, bodyLine: 22, radius: 8, titleToken: 'text2 (18/26)', bodyToken: 'tip1 (14/22)' }  /* 圆角 8px 为交付稿直值 */
+  };
+  function tierOf(w) {
+    if (w <= 600) return 't5';
+    if (w <= 840) return 't4';
+    if (w <= 1200) return 't3';
+    if (w <= 1680) return 't2';
+    return 't1';
+  }
+  function px(v) { return parseFloat(v) || 0; }
+  function round1(v) { return Math.round(v * 10) / 10; }
+
+  /* ---- 档位指示 ---- */
+  var vpEl = document.getElementById('chk-vp');
+  var tierEl = document.getElementById('chk-tier');
+  function refreshTopbar() {
+    var w = window.innerWidth;
+    var t = tierOf(w);
+    var s = SPEC[t];
+    vpEl.textContent = String(w);
+    tierEl.textContent = TIER_NAMES[t];
+    document.getElementById('chk-tier-detail').textContent = ' · 内边距 ' + s.padding + 'px · 标题 ' + s.titleToken + ' · 正文 ' + s.bodyToken + ' · 圆角 ' + s.radius + 'px';
+  }
+  window.addEventListener('resize', refreshTopbar);
+  refreshTopbar();
+
+  /* ---- Dark 切换 ---- */
+  document.getElementById('chk-dark').addEventListener('click', function () {
+    document.documentElement.classList.toggle('o-dark');
+  });
+
+  /* ---- 交互演示：打开 / 关闭 ---- */
+  function openLayer(id) { document.getElementById(id).classList.add('is-open'); }
+  function closeLayer(id) { document.getElementById(id).classList.remove('is-open'); }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-open]'), function (btn) {
+    btn.addEventListener('click', function () { openLayer(btn.getAttribute('data-open')); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (btn) {
+    btn.addEventListener('click', function () { closeLayer(btn.getAttribute('data-close')); });
+  });
+  /* 蒙层点击：PC 模态消失方式不含蒙层（交付稿逐行口径），仅移动端形态（≤600）允许蒙层关闭 */
+  Array.prototype.forEach.call(document.querySelectorAll('.o-dialog-layer'), function (layer) {
+    layer.addEventListener('click', function (e) {
+      if (e.target !== layer) return;
+      if (window.innerWidth <= 600) closeLayer(layer.id);
+    });
+  });
+  /* ESC：演示便利，规范未标注 */
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    Array.prototype.forEach.call(document.querySelectorAll('.o-dialog-layer.is-open'), function (layer) {
+      closeLayer(layer.id);
+    });
+  });
+  /* 运营类：点击整个弹窗进入对应页面（演示 toast） */
+  var toastEl = document.getElementById('chk-toast');
+  var toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-open');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('is-open'); }, 1600);
+  }
+  var opDialog = document.querySelector('#chk-dlg-op .o-dialog');
+  opDialog.addEventListener('click', function (e) {
+    if (e.target.closest('.o-dialog__close')) return;
+    toast('点击整个弹窗进入对应页面（演示）');
+  });
+
+  /* ---- 移动端舞台：舞台内打开 / 蒙层收起 ---- */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-phone-open]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var layer = btn.closest('.chk-phone').querySelector('[data-phone-layer]');
+      layer.classList.add('is-open');
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-phone-layer]'), function (layer) {
+    layer.addEventListener('click', function (e) {
+      if (e.target !== layer && !e.target.hasAttribute('data-phone-close')) return;
+      layer.classList.remove('is-open');
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-phone-close]'), function (btn) {
+    btn.addEventListener('click', function () {
+      btn.closest('[data-phone-layer]').classList.remove('is-open');
+    });
+  });
+
+  /* ---- 自检实测（行盒口径，rect 差值；展台固定 ≥1681 档桌面形态，期望值为常量） ---- */
+  var listEl = document.getElementById('chk-selftest-list');
+  function row(name, expected, actual, pass) {
+    var li = document.createElement('li');
+    var mark = pass ? '✅' : '❌';
+    li.innerHTML = mark + ' <strong>' + name + '</strong>：期望 ' + expected + ' / 实测 ' + actual;
+    listEl.appendChild(li);
+  }
+  function check(name, expected, actual, tolerance) {
+    var tol = tolerance === undefined ? 0.5 : tolerance;
+    var e = parseFloat(expected);
+    var a = parseFloat(actual);
+    row(name, expected, actual, !isNaN(e) && !isNaN(a) && Math.abs(e - a) <= tol);
+  }
+  function runSelfTest() {
+    listEl.innerHTML = '';
+    var dialog = document.querySelector('#s3 .chk-stage .o-dialog--m');
+    var cs = getComputedStyle(dialog);
+    var rect = dialog.getBoundingClientRect();
+    var header = dialog.querySelector('.o-dialog__header');
+    var body = dialog.querySelector('.o-dialog__body');
+    var footer = dialog.querySelector('.o-dialog__footer');
+    var closeBtn = dialog.querySelector('.o-dialog__close');
+    var hRect = header.getBoundingClientRect();
+    var bRect = body.getBoundingClientRect();
+    var fRect = footer.getBoundingClientRect();
+    var cRect = closeBtn.getBoundingClientRect();
+    var btn = footer.querySelector('.o-button');
+
+    check('面板内边距 padding（≥1681 档）', '32px', cs.paddingTop, 0);
+    check('标题区→内容区 间距', '16px', round1(bRect.top - hRect.bottom));
+    check('内容区→操作区 间距', '24px', round1(fRect.top - bRect.bottom));
+    check('按钮间距 gap', '16px', round1(px(getComputedStyle(footer).columnGap)));
+    check('标题字号', '24px', px(getComputedStyle(header).fontSize), 0);
+    check('正文字号', '16px', px(getComputedStyle(body).fontSize), 0);
+    check('面板圆角 border-radius', '4px', px(cs.borderTopLeftRadius), 0);
+    check('关闭图标距面板顶部', '12px', round1(cRect.top - rect.top));
+    check('关闭图标距面板右侧', '12px', round1(rect.right - cRect.right));
+    /* 标题居中：标题盒中心 vs 面板中心 */
+    check('标题水平居中（中心差）', '0px', round1((hRect.left + hRect.right) / 2 - (rect.left + rect.right) / 2));
+    /* 正文左对齐：正文盒左缘 == 面板内容左缘 */
+    check('正文左对齐（左缘差）', '0px', round1(bRect.left - (rect.left + 32)));
+    /* 按钮组居中：按钮组盒中心 vs 面板中心 */
+    check('按钮组水平居中（中心差）', '0px', round1((fRect.left + fRect.right) / 2 - (rect.left + rect.right) / 2));
+    /* 按钮高度 40px */
+    check('按钮高度（OButton L）', '40px', round1(btn.getBoundingClientRect().height), 0);
+    /* 主按钮在左（实心为首颗） */
+    var firstBtn = footer.querySelector('.o-button');
+    var solidFirst = firstBtn.classList.contains('o-button--solid');
+    row('PC 按钮排列：主按钮（实心）在左', 'true', String(solidFirst), solidFirst);
+    /* 蒙层色值 */
+    row('蒙层 rgba(0,0,0,0.4)', 'rgba(0, 0, 0, 0.4)', getComputedStyle(document.querySelector('.o-dialog-layer')).backgroundColor,
+      getComputedStyle(document.querySelector('.o-dialog-layer')).backgroundColor === 'rgba(0, 0, 0, 0.4)');
+    /* 宽度：M 弹窗固定按 1920 基准栅格折算 grid-10 = 728px */
+    check('M 弹窗宽度（1920 基准 grid-10）', '728px', round1(rect.width), 1);
+  }
+  document.getElementById('chk-selftest').addEventListener('toggle', function () {
+    if (this.open) runSelfTest();
+  });
+})();
+</script>
+</body>
+</html>

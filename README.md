@@ -87,6 +87,9 @@ flowchart TD
     ├── design-draft-generator/    # 阶段 2-3：设计稿 + 对抗评审
     │   └── templates/new-community-brief.md  # 路由 B 设计简报模板
     ├── opendesign-design/         # 路由 A：OpenDesign 设计系统规范（随仓库分发）
+    ├── opendesign-tokens/         # 路由 A 配套：六主题 Token 降级数据源（随仓库分发）
+    ├── opendesign-codegen/        # 路由 A 配套：单文件 HTML 三层底座 standalone-base（随仓库分发）
+    ├── opendesign-plus/           # 路由 A 配套：站点级组件渲染第二跳（随仓库分发）
     ├── design-workflow/           # 编排器
     ├── visual-reviewer/           # 阶段 4：视觉还原度检视
     └── functional-reviewer/       # 阶段 4：功能检视
@@ -104,11 +107,11 @@ cp -R .trae/skills/<skill-name> .opencode/skills/  # OpenCode 原生
 cp -R .trae/skills/<skill-name> .agents/skills/    # Codex（OpenCode 亦兼容此路径）
 ```
 
-路由 A 依赖 [opendesign-design](.trae/skills/opendesign-design/SKILL.md) skill（OpenDesign 设计系统规范与硬约束），已随本仓库分发（`.trae/skills/opendesign-design/`），按上述方式安装即可，无需外部获取。
+路由 A 依赖 [opendesign-design](.trae/skills/opendesign-design/SKILL.md) skill（OpenDesign 设计系统规范与硬约束）及其配套 skill——opendesign-tokens（Token 降级数据源）、opendesign-codegen（单文件 HTML 三层底座）、opendesign-plus（站点级组件第二跳）——均已随本仓库分发（`.trae/skills/` 下对应目录），按上述方式安装即可，无需外部获取。
 
 **opendesign-design 更新机制**（该 skill 迭代频繁）：
 
-- **单向流动**：上游（atomgit `openeuler/opendesign-skills`）→ 本仓库 `.trae/skills/opendesign-design/` → 团队成员（`git pull`）。仓库副本是路由 A 的**唯一执行基准**，成员不要自行从 atomgit 另装副本（多副本 = 版本漂移）
+- **单向流动**：上游（atomgit `openeuler/opendesign-skills`，monorepo 结构，共 7 个 skill）→ 本仓库 `.trae/skills/` 下设计链 4 个 skill（opendesign-design / opendesign-tokens / opendesign-codegen / opendesign-plus；其余 application / components / scripts 为 Vue 工程向，不在设计工作流范围、不随仓库分发）→ 团队成员（`git pull`）。仓库副本是路由 A 的**唯一执行基准**，成员不要自行从 atomgit 另装副本（多副本 = 版本漂移）
 - **维护者职责**：上游有更新时同步副本进仓库（合并其 CHANGELOG），并在主 [CHANGELOG.md](CHANGELOG.md) 登记一条"同步 opendesign-design@日期"后 push
 - **成员职责**：开始路由 A 前按提示 `git pull`——design-draft-generator 会执行**版本三查**（副本一致性 / 远端新鲜度 / 上游同步状态），使用版本记入交接物清单，确保每次路由 A 用的都是可追溯的版本
 

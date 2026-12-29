@@ -2,151 +2,129 @@
 
 # ODialog 对话框 · 设计 Skill
 
-> 组件集合节点：`1042:20396` · 组件名：ODialog 对话框 · 变体总数：24
-
 ---
 
 ## Part A：设计使用卡
 
 ### 组件概览
 
-**ODialog 对话框**：用于展示重要信息或需要用户交互的模态窗口，通过浮层遮罩和居中弹窗吸引用户注意力。支持多种尺寸、类型和状态变体，可包含标题、内容区、操作按钮等模块化区域。
+**ODialog 对话框（弹窗）**：悬浮于当前页面之上的操作容器，由**标题区、内容区、操作区**三部分组成；内容区可由不同控件组合布局（文本、列表、输入框等），用于确认信息、收集输入或提示消息。通过蒙层阻断下层页面交互（模态）或直接悬浮跟随触发对象（非模态）。
 
 ---
 
 ### 适用场景
 
-- ✅ **确认操作**：删除确认、提交确认、重要操作二次确认
-- ✅ **信息提示**：系统通知、操作结果反馈、警告提示
-- ✅ **表单收集**：用户输入、快速编辑、简单表单填写
-- ✅ **详情展示**：查看详细信息、预览内容、说明文档
-- ✅ **多步骤流程**：向导式操作、分步引导、渐进式任务
-- ❌ **不适合**：非模态提示（用 OMessage）、页面级内容（用 Drawer/OCard）、轻量提示（用 Tooltip）
+- ✅ **确认类**：操作确认（删除、关闭工单等需用户明确下发命令的操作）、权限/协议确认
+- ✅ **操作类**：执行指定任务或操作，或通过表单收集并提交用户输入（表单、可编辑表格、评分、对象选择、日期选择、高级筛选）
+- ✅ **提示类**：提供需用户关注的、与当前任务相关的消息（确认回执、我知道了）
+- ✅ **运营类**：吸引用户注意力，推广产品、服务或通知重要信息（广告推送、荣誉达成）
+- ❌ **不适合**：自动消失的轻量反馈（用 OMessage）、页面级常驻内容（用 OCard / 页面楼层）、非关键的可选任务且不打断流程的轻提示（非模态弹窗仅在 NPS/NSS 评价等场景使用，不做通用替代）
 
 ---
 
 ### 变体说明
 
-**size（尺寸）**
-- `large` — 宽 720px，适合复杂表单、多步骤向导、大量内容展示
-- `medium` — 宽 480px，**默认尺寸**，适合大多数场景（确认框、信息展示）
-- `small` — 宽 360px，适合简单确认、简短提示、紧凑布局
-- `fullscreen` — 全屏宽度，移动端或特殊场景使用
+**按触发方式（PC 端）**
 
-**type（类型）**
-- `alert` — 警告对话框，带警告图标（⚠️），用于重要提醒或危险操作确认
-- `confirm` — 确认对话框，标准样式，用于一般性确认操作
-- `info` — 信息对话框，带信息图标（ℹ️），用于展示说明性内容
-- `form` — 表单对话框，内容区包含表单控件，用于数据收集
+- `模态弹窗` — 以蒙层遮盖原有页面，用户无法访问下层内容，直到任务完成或关闭窗口。用于显示与当前任务直接相关的关键信息、非频繁任务、独立强制流程中的重要交互操作。**默认形态**
+- `非模态弹窗` — 无蒙层，用户仍可访问原页面并交互；位置可自定义，通常跟随触发对象。用于非关键信息或可选任务（如页面 NPS/NSS 评分反馈）
 
-**state（交互状态）**
-- `normal` — 正常显示状态（默认）
-- `loading` — 加载中状态，内容区显示加载动画或骨架屏
-- `disabled` — 禁用状态，操作按钮置灰不可点击
+**按设备与容器形态**
+
+- `PC 端` — 模态弹窗按尺寸分四档：**S / M / L / XL**（宽度挂靠 24 栅格，见 Part B 响应式规则表）；非模态弹窗尺寸可自定义
+- `移动端` — 遵从移动设备人因交互，按容器表现分三类，均属模态弹窗：
+  - **对话框弹窗** — 聚焦当前内容，承载确认、选择等操作任务；内容较多的输入类、筛选类操作可用全屏样式
+  - **半屏弹窗** — 打断程度较轻，承载延续前序行为的关联操作（对话、评论、反馈等段落式文本输入，分享、更多操作等图标按钮形态，长文本辅助信息如签到规则）；形态为全宽贴底面板，高度不超过屏幕的 80%
+  - **运营弹窗** — 中间弹出、垂直居中对齐，宽度可结合业务需求且遵循栅格自定义，高度 320px～468px，关闭按钮位于弹窗下方
+
+**按内容分类（PC / 移动端通用，四类）**
+
+- `确认类` — 系统指定操作的二次确认：操作确认、权限确认
+- `操作类` — 执行指定任务或操作，或通过表单收集并提交用户输入
+- `提示类` — 提供需用户关注的、与当前任务相关的消息
+- `运营类` — 推广产品、服务或通知重要信息
 
 **Dark（主题）**
-- `off` — 浅色模式（默认）
-- `on` — 深色模式，背景色、文字色、边框色自动切换为对应深色值
+
+- `off` — 浅色（默认）；`on` — 深色。交付稿未提供独立的深色变体标注，深色按全局铁律做 **Token 成对翻转**（`fill2` / `info1` / `info2` / `primary*` 等随目标社区 Dark 值翻转），不新增专属规格
 
 ---
 
 ### 布局结构
 
-> 🧩 **布局结构**：对话框垂直排列（VERTICAL Auto Layout），由遮罩层、弹窗容器、标题区、内容区、底部操作区组成。
+> 🧩 **布局结构**：蒙层覆盖全屏，面板垂直排列三段（标题区 → 内容区 → 操作区），面板四周统一内边距。
 
 ```
-ODialog（OVERLAY，全屏覆盖）
-├── [遮罩层 RECTANGLE]（100vw × 100vh）
-│     fill: rgba(0,0,0,0.45) → Token: `--o-color-mask`
-│     点击关闭对话框（可选配置）
+ODialog（模态：蒙层铺满视口；非模态：无蒙层，跟随触发对象）
+│  蒙层：100% 视口，rgba(0,0,0,0.4)
 │
-└── [弹窗容器 FRAME]（居中定位）
-      Width: 360px（small）/ 480px（medium）/ 720px（large）/ 100%（fullscreen）
-      Height: 自适应（最大高度 80vh）
-      cornerRadius: `var(--o-radius_control-s)`（openEuler 4px / Ascend 8px——按目标社区 token）
-      fill: rgb(255,255,255) → Token: `--o-color-fill2`
-      boxShadow: DIALOG_SHADOW x=0 y=16 blur=48 spread=-8 rgba(0,0,0,0.12)
-      autoLayout: VERTICAL
+└── [面板 PANEL]（宽度挂靠栅格，见响应式规则表；高度按尺寸档范围）
+      fill: 白 → Token `--o-color-fill2`
+      圆角: 档位圆角（随断点取 `--o-radius_control-l/m/s`；≤600 档为设计稿直值 8px）
+      阴影: 交付稿未标注面板阴影；生产实现用 `--o-shadow-1`
+      autoLayout: VERTICAL，padding = 内边距（32 / 24 / 16 / 16 / 16px 随断点）
       │
-      ├── [标题区 HEADER]（固定高度 56px）
-      │     autoLayoutPadding: 上下 16px，左右 24px
-      │     borderBottom: 1px solid → Token: `--o-color-control3` @ 0.15
-      │     ├── [图标 INSTANCE]（24×24，仅 alert/info 类型显示）
-      │     │     alert: ⚠️ 警告图标 fill: `--o-color-warning1`
-      │     │     info: ℹ️ 信息图标 fill: `--o-color-primary1`
-      │     └── [标题文本 PARAGRAPH]
-      │           fontFamily: HarmonyHeiTi
-      │           font: 18px / 26px，SemiBold
-      │           fill: `--o-color-info1`
+      ├── [标题区 HEADER]（必选*；高度 = 标题行高）
+      │     标题文本：随断点 24px/32 → 20px/28 → 18px/26，SemiBold（600）
+      │     水平居中，颜色 `--o-color-info1`
+      │     标题区 → 内容区间距 16px
+      │     [关闭图标]（非必选）24×24 热区，X 字形 12×12，绝对定位于面板右上角
+      │           距面板上/右各 12px，颜色 `--o-color-info2`（黑 @ 0.8）
       │
-      ├── [内容区 BODY]（自适应高度）
-      │     autoLayoutPadding: 24px（四周）
-      │     minHeight: 64px
-      │     maxHeight: 60vh（超出滚动）
-      │     ├── [内容文本 PARAGRAPH]（confirm/alert 类型）
-     │     │     fontFamily: HarmonyHeiTi
-     │     │     font: 16px / 24px，Regular
-     │     │     fill: `--o-color-info2`
-      │     │     textAlign: left / center（根据 type 决定）
-      │     └── [表单控件 × N]（form 类型）
-      │           OInput / OSelect / OCheckbox 等
+      ├── [内容区 BODY]（必选；自适应高度，超出滚动）
+      │     正文文本：随断点 16px/24 → 14px/22，Regular，左对齐
+      │     颜色 `--o-color-info2`（黑 @ 0.8）
+      │     或表单 / 列表 / 选择器等控件组合（规格见各组件 Skill）
       │
-      └── [底部操作区 FOOTER]（固定高度 64px）
-            autoLayoutPadding: 上下 16px，左右 24px
-            borderTop: 1px solid → Token: `--o-color-control3` @ 0.15
-            autoLayout: HORIZONTAL，justifyContent: flex-end
-            gap: 12px → Token: `gap-3`
-            ├── [取消按钮 OButton]（variant="outline"）
-            │     text: "取消"
-            │     onClick: 关闭对话框
-            └── [确认按钮 OButton]（variant="solid" color="brand"）
-                  text: "确定" / "确认" / "删除"（根据场景）
-                  onClick: 执行确认操作
+      └── [操作区 FOOTER]（非必选；高度 = 按钮高度）
+            按钮组：PC = OButton L（高 40px），水平居中排列，按钮间距 16px
+                    移动端 = 文本按钮（高 44px），并排等分，中间 1px 分隔线
+            排列次序：PC = 主按钮（实心）在左、次按钮（描边）在右
+                     移动端 = 取消在左、确定/删除在右
+            内容区 → 操作区间距 24px
+
+* 必选性：内容区必选；标题区与操作区按内容形态省略——运营类弹窗通常无标题区
+  （纯内容 + 外置关闭），提示类移动端半屏弹窗无操作区（点蒙层收起）。
 ```
+
+**1:1 基准标注校验**（交付稿标注实例，≥1681 档）：面板 424×224 = 内边距 32 + 标题 32 + 间距 16 + 正文两行 48 + 间距 24 + 操作区 40 + 内边距 32。任何一档的实现都应满足「内边距 + 各段 + 段间距 = 面板高度」的自洽关系。
 
 ---
 
 ### 组合搭配
 
 > 🔗 **常见搭配**：
-> - **OButton 触发**：通过按钮 click 事件打开对话框
-> - **表单组件**：form 类型中配合 OInput、OSelect、OTextarea、ORadio、OCheckbox
-> - **OMessage 反馈**：操作完成后用 OMessage 展示成功/失败提示
-> - **ODataTable 操作**：表格中的「删除」「编辑」操作触发 confirm 类型对话框
-> - **OStep 向导**：多步骤流程中使用 dialog 作为每个步骤的操作容器
-> - **OLoading 加载**：loading 状态下在内容区显示 OLoading 组件
+> - **OButton**：操作区按钮一律为 OButton 实例（L 档，高 40px）；主操作用实心（solid）、次操作用描边（outline），样式归 OButton 规范
+> - **表单组件**：操作类弹窗内容区组合 OInput、OSelect、OCheckbox、ORadio、OTextarea、筛选列表、日期/时间选择器等
+> - **评分 / NPS**：操作类非模态弹窗承载满意度评价（五星评分、NPS 打分 + 文本输入）
+> - **ODivider**：内容区需要分隔信息行时使用 1px 分割线（见 Part B「分割线」）
+
+> 📦 **容器组件组合规则（宿主条款，同 card.md 规则 4）**：弹窗与卡片同理，是**容器组件**——自身只提供蒙层、面板与标题区/内容区/操作区的骨架几何，内部一切业务语义一律**组合其它组件 Skill 与 assets 资源**实现：
+> - 操作区按钮 → OButton（[button.md](./button.md)）；内容区输入类 → OInput（[input.md](./input.md)）、选择器 → OSelect（[select.md](./select.md)）、复选框 → OCheckbox（[checkbox.md](./checkbox.md)）、单选 → ORadio（[radio.md](./radio.md)）
+> - 信息行分隔 → ODivider（[divider.md](./divider.md)）；状态/分类标记 → OTag（[tag.md](./tag.md)）；图标（关闭、评分星组等）→ `references/assets/` 优先、无资源时手写线性 SVG（图标使用规则）
+> - ❌ **禁止在弹窗宿主内自创同类语义样式**（自绘按钮/输入框/分隔线样式、自造 Tag/Badge 类名）——后果与根因同 [card.md 规则 4](./card.md)：样式漂移、主题切换失配、无障碍缺失、违反设计规范核心原则
 
 ---
 
 ### 设计稿识别指南
 
 > 🔍 **识别特征**：
-> - 浮层容器（FRAME），圆角随目标社区 token（`--o-radius_control-s`：openEuler 4px / Ascend 8px），阴影明显（blur 48px, spread -8px）
-> - 遮罩层（RECTANGLE），半透明黑色背景（rgba(0,0,0,0.45)），100% 尺寸覆盖
-> - 三段式结构：顶部标题区（56px 高，底部分割线）+ 中间内容区（padding 24px）+ 底部操作区（64px 高，顶部分割线）
-> - 底部右侧对齐的两个 OButton 实例（取消 + 确认），间距 12px
-> - 标题左侧可选图标（alert 类型为警告图标 ⚠️，info 类型为信息图标 ℹ️）
-> - 整体宽度为 360px / 480px / 720px 三种之一，最大高度 80vh
+> - 白色面板 + 半透明黑蒙层（rgba(0,0,0,0.4)）；面板圆角小（openEuler 4px）
+> - 三段式：居中的大号标题（24px 级）→ 左对齐正文（灰黑 @ 0.8）→ 居中的按钮组（40px 高按钮）
+> - 标题右上角的 12px 关闭图标（X 字形）
+> - 面板宽度与栅格列数对应（S=6 / M=10 / L=14 / XL=16 列），四档高度范围固定（224~272 / 328~480 / 424~780 / 520~780px）
+> - 运营类弹窗：关闭图标在面板外部（PC 右上外侧 16px / 移动端正下方 8px 白圈图标）
 
 > 🔄 **易混淆组件**：
-> - 与 **Drawer 抽屉**：Dialog 是居中模态窗口，Drawer 从侧边滑出；Dialog 用于重要操作，Drawer 用于辅助信息或不打断主流程的内容
-> -与 **Popover 气泡卡片**：Popover 是非模态轻量浮层，无遮罩层；Dialog 有遮罩层且强制聚焦
-> - 与 **OMessage 消息提示**：Message 是自动消失的非阻塞提示，Dialog 需要用户主动交互才能关闭
-> - 与 **Tooltip 文字提示**：Tooltip 仅展示简短文字，无操作按钮；Dialog 可承载复杂内容和交互
+> - 与 **OMessage**：Message 自动消失、非阻塞；Dialog 需用户主动操作才消失
+> - 与 **ODropdown / Popover**：轻量浮层无蒙层、不打断流程；Dialog（模态）有蒙层且强制聚焦
+> - 与 **ODrawer 侧边抽屉**（如引入）：抽屉从侧边滑出承载辅助流程，Dialog 居中/底部承载任务本身
 
 ---
 
 ### 响应式行为
 
-参照 [栅格规范](../SKILL.md#数据资源) 中的断点定义，ODialog 的响应式行为如下：
-
-| 断点 | 行为 |
-|------|------|
-| **Desktop (≥1200px)** | 保持设定尺寸（small/medium/large），居中显示 |
-| **Tablet (768-1199px)** | medium ↔ small 自动降级，large ↔ medium 自动降级 |
-| **Mobile (<768px)** | 强制 fullscreen 或 small 尺寸，宽度 100%，左右 padding 16px |
-
-> **注意**：Dialog 的响应式主要通过 size 变体切换实现，不支持弹性缩放。移动端建议使用 fullscreen 变体以获得更好的用户体验。
+模态弹窗按**五档断点**适配，尺寸百分比以屏幕尺寸为参照物；非模态弹窗尺寸可自定义。完整规则见 Part B「五档响应式规则表」——该表是本组件的核心规格，生成时必须逐档落媒体查询。
 
 ---
 
@@ -154,553 +132,383 @@ ODialog（OVERLAY，全屏覆盖）
 
 ### 变体索引表
 
-| 变体属性 | 可选值 | 默认值 | 视觉差异 |
-|---------|--------|--------|---------|
-| size | `small` / `medium` / `large` / `fullscreen` | `medium` | 弹窗宽度：360px / 480px / 720px / 100% |
-| type | `alert` / `confirm` / `info` / `form` | `confirm` | 图标、内容区布局、按钮文案差异 |
-| state | `normal` / `loading` / `disabled` | `normal` | loading 显示加载动画，disabled 按钮置灰 |
-| Dark | `off` / `on` | `off` | 背景色、文字色、边框色切换深色主题 |
+| 变体维度 | 可选值 | 默认 | 视觉差异 |
+|---------|--------|------|---------|
+| 触发方式 | `modal`（模态）/ `non-modal`（非模态） | `modal` | 模态有 rgba(0,0,0,0.4) 蒙层、居中；非模态无蒙层、跟随触发对象 |
+| 尺寸（PC） | `S` / `M` / `L` / `XL` | 按内容定 | 宽度占栅格列数与高度范围不同，见五档表 |
+| 设备形态（移动端） | `对话框弹窗` / `半屏弹窗` / `运营弹窗` | — | 对齐方式（底部 / 居中）、关闭位置不同 |
+| 内容分类 | `确认类` / `操作类` / `提示类` / `运营类` | — | 操作按钮组合与消失方式不同，见 Part C 总表 |
+| Dark | `off` / `on` | `off` | Token 成对翻转，无独立深色规格 |
+
+> ⚠️ 尺寸与内容分类是两个独立维度：任意尺寸（S/M/L/XL）都可承载任意内容分类；操作按钮组合由内容分类决定，与尺寸无关。
 
 ---
 
-### 布局规格
+### 布局规格（1:1 基准标注 · ≥1681 档）
 
-#### 弹窗容器规格
+> 交付稿标注实例的精确值。其余档位只变化「五档响应式规则表」中列出的属性（宽度 / 高度范围 / 字号 / 内边距 / 圆角），**下表其余几何规则全档通用**（跨档一致性口径，交付稿仅标注基准档）。
 
-| 规格项 | Small | Medium | Large | Fullscreen | Token |
-|--------|-------|--------|-------|------------|-------|
-| 宽度 | 360px | 480px | 720px | 100% | — |
-| 最大高度 | 80vh | 80vh | 80vh | 100vh | — |
-| 圆角 | `var(--o-radius_control-s)`（openEuler 4px / Ascend 8px，随目标社区 token） | 同左 | 同左 | 0px | `radius_control-s` |
-| 阴影 | x=0 y=16 blur=48 spread=-8 rgba(0,0,0,0.12) | 同左 | 同左 | 无 | — |
-| 内边距（整体） | 0px | 0px | 0px | 0px | — |
+| 规格项 | 值 | Token / 间距档 | 对齐与说明 |
+|--------|---|---------------|-----------|
+| 面板背景 | 白 | `--o-color-fill2` | 无描边 |
+| 面板圆角 | 4px（openEuler）/ 16px（昇腾、昇思） | 档位圆角 `--o-radius_control-l`，值随目标社区 | 见五档表圆角行 |
+| 面板内边距 | 32px（四周） | 间距 6 | 全档唯一 padding 来源，禁止在段落上另加水平 padding |
+| 标题字号/行高 | 24px / 32px | `--o-font_size-h2` / `--o-line_height-h2` | **水平居中** |
+| 标题字重 | SemiBold（600） | `--o-font_weight-semibold` | — |
+| 标题颜色 | 黑 | `--o-color-info1` | — |
+| 标题区 → 内容区 | 16px | 间距 4 | — |
+| 正文字号/行高 | 16px / 24px | `--o-font_size-text1` / `--o-line_height-text1` | **左对齐** |
+| 正文颜色 | 黑 @ 0.8 | `--o-color-info2` | — |
+| 内容区 → 操作区 | 24px | 间距 5 | — |
+| 操作区按钮 | OButton L：高 40px | 按钮 L 档规格（见 button.md） | **按钮组水平居中**，垂直居中对齐 |
+| 按钮间距 | 16px | 间距 4 | — |
+| 按钮排列次序 | 主按钮（实心）在左、次按钮（描边）在右 | — | PC 口径；移动端相反（取消在左），见 Part C |
+| 移动端操作区按钮 | 文本按钮（无底色、无边框），高 44px，并排等分 | 2026-12-07 维护者裁定 + 交付稿移动端示例 | 取消在左、确定/删除在右；两按钮间 1px 分隔线 `rgb(var(--o-grey-14) / 0.15)`；危险操作文字用 `--o-color-danger1` |
+| 关闭图标热区 | 24×24px | `--o-icon_size-m`（24px） | 绝对定位于面板右上角，**距上/右各 12px**（间距 3） |
+| 关闭图标字形 | X，12×12px，黑 @ 0.8 | 颜色 `--o-color-info2` | hover `--o-color-primary2`、active `--o-color-primary3` |
+| 蒙层 | rgba(0,0,0,0.4)，铺满视口 | 直值（无 mask 语义 Token） | 模态弹窗专属；两主题均维持黑色半透明 |
+| 面板阴影 | 交付稿未标注 | `--o-shadow-1`（生产实现口径） | 属实现层补充，引用时须注明出处（hard-constraints §3 组件级例外条款） |
 
-#### 标题区（Header）
+**分割线（非必选）**：内容区信息行分隔等场景调用 **ODivider**（[divider.md](./divider.md)：1px，light `--o-color-control4` / dark `--o-color-control1`）；1:1 标注的基础面板不含分割线，按需使用（交付稿细节标注直值为黑 @ 0.15，与 ODivider light 档黑 @ 0.1 存在细微差异，实现以 ODivider 组件规格为准）。
 
-| 规格项 | 值 | Token |
-|--------|---|-------|
-| 高度 | 56px | — |
-| 内边距（上/下） | 16px | — |
-| 内边距（左/右） | 24px | — |
-| 底部分割线 | 1px solid | `--o-color-control3` @ 0.15 |
-| 标题字号 | 18px | `font_size-text3` |
-| 标题行高 | 26px | `line_height-text3` |
-| 标题字重 | SemiBold | `font_weight-semibold` |
-| 标题颜色 | Light: rgb(0,0,0) / Dark: rgb(255,255,255) | `--o-color-info1` |
-| 图标尺寸 | 24×24px | `icon_size_control-default` |
+---
 
-#### 内容区（Body）
+### 五档响应式规则表（核心规格）
 
-| 规格项 | 值 | Token |
-|--------|---|-------|
-| 内边距（四周） | 24px | — |
-| 最小高度 | 64px | — |
-| 最大高度 | 60vh（超出滚动） | — |
-| 内容字号 | 16px | `font_size-text2` |
-| 内容行高 | 24px | `line_height-text2` |
-| 内容字重 | Regular | `font_weight-regular` |
-| 内容颜色 | Light: rgb(78,89,104) / Dark: rgb(167,172,181) | `--o-color-info2` |
-| 文本对齐 | left（form） / center（confirm/alert） | — |
+> 🔴 交付稿「响应式规则」表全文转录。**模态弹窗适配规则如下所示，尺寸百分比以屏幕尺寸为参照物；非模态弹窗尺寸可自定义。** 断点口径对齐本仓五档分档（交付稿标注为 >1680 / 1680~1201 / 1200~841 / 840~601 / 600~360）。圆角「（鲲鹏、欧拉、高斯、灵衢）」为平直社区口径、「（昇腾、昇思）」为递进社区口径。
 
-#### 底部操作区（Footer）
+| 档位 | 尺寸 | 宽度（栅格挂靠） | 高度范围 | 标题字号/行高 | 正文字号/行高 | 内边距 | 圆角（平直社区） | 圆角（昇腾、昇思） |
+|------|------|----------------|----------|--------------|--------------|--------|-----------------|------------------|
+| ≥1681 | XL | 24 栅格 / 占 16 列 | 520px～780px | 24px / 32 | 16px / 24 | 32px | 4px | 16px |
+| | L | 24 栅格 / 占 14 列 | 424px～780px | 24px / 32 | 16px / 24 | 32px | 4px | 16px |
+| | M | 24 栅格 / 占 10 列 | 328px～480px | 24px / 32 | 16px / 24 | 32px | 4px | 16px |
+| | S | 24 栅格 / 占 6 列 | 224px～272px | 24px / 32 | 16px / 24 | 32px | 4px | 16px |
+| 1201~1680 | XL | 24 栅格 / 占 18 列 | 65%～80% | 20px / 28 | 14px / 22 | 24px | 4px | 12px |
+| | L | 24 栅格 / 占 14 列 | 50%～80% | 20px / 28 | 14px / 22 | 24px | 4px | 12px |
+| | M | 24 栅格 / 占 10 列 | 35%～80% | 20px / 28 | 14px / 22 | 24px | 4px | 12px |
+| | S | 24 栅格 / 占 6 列 | 20%～50% | 20px / 28 | 14px / 22 | 24px | 4px | 12px |
+| 841~1200 | XL | 12 栅格 / 占 10 列 | 65%～80% | 18px / 26 | 14px / 22 | 16px | 4px | 8px |
+| | L | 12 栅格 / 占 8 列 | 50%～80% | 18px / 26 | 14px / 22 | 16px | 4px | 8px |
+| | M | 12 栅格 / 占 6 列 | 128px～最大 80% | 18px / 26 | 14px / 22 | 16px | 4px | 8px |
+| | S | 12 栅格 / 占 4 列 | 128px～最大 80% | 18px / 26 | 14px / 22 | 16px | 4px | 8px |
+| 601~840 | XL | 全页面 | 全页面 | 18px / 26 | 14px / 22 | 16px | 4px | 8px |
+| | L | 全页面 | 全页面 | 18px / 26 | 14px / 22 | 16px | 4px | 8px |
+| | M | 8 栅格 / 占 6 列 | 128px～最大 80% | 18px / 26 | 14px / 22 | 16px | 4px | 8px |
+| | S | 8 栅格 / 占 6 列 | 128px～最大 80% | 18px / 26 | 14px / 22 | 16px | 4px | 8px |
+| 340~600 | XL | 全页面 | 全页面 | 18px / 26 | 14px / 22 | 16px | 8px | 8px |
+| | L | 全页面 | 全页面 | 18px / 26 | 14px / 22 | 16px | 8px | 8px |
+| | M | 4 栅格 / 占 4 列（满宽） | 128px～最大 65% | 18px / 26 | 14px / 22 | 16px | 8px | 8px |
+| | S | 4 栅格 / 占 4 列（满宽） | 128px～最大 65% | 18px / 26 | 14px / 22 | 16px | 8px | 8px |
 
-| 规格项 | 值 | Token |
-|--------|---|-------|
-| 高度 | 64px | — |
-| 内边距（上/下） | 16px | — |
-| 内边距（左/右） | 24px | — |
-| 顶部分割线 | 1px solid | `--o-color-control3` @ 0.15 |
-| 按钮间距 | 12px | `gap-3` |
-| 按钮对齐 | flex-end（右对齐） | — |
-| 取消按钮 | variant="outline" | — |
-| 确认按钮 | variant="solid", color="brand" | — |
+**栅格与 Token 落地**：
 
-#### 遮罩层（Overlay）
+- 栅格体系随断点变化（对齐响应式栅格 Token）：≥1681 与 1201~1680 用 24 列、841~1200 用 12 列、601~840 用 8 列、340~600 用 4 列；宽度写 `var(--o-r-grid-N)`（= 列宽 × N + 水槽 × (N−1)，随断点自动计算），「全页面」写 100%。
+- 标题字号随档映射静态 Token：24px/32 = `--o-font_size-h2`/`--o-line_height-h2`，20px/28 = `--o-font_size-h4`/`--o-line_height-h4`，18px/26 = `--o-font_size-text2`/`--o-line_height-text2`；正文 16px/24 = `--o-font_size-text1`/`--o-line_height-text1`、14px/22 = `--o-font_size-tip1`/`--o-line_height-tip1`。⚠️ 本组件的分档字号与全局响应式字号 Token（`--o-r-font_size-*`）在 340~600 档不一致（全局 h2 该档为 16px，弹窗规范为 18px）——**以本表为准，禁止改用 `--o-r-font_size-*` 替换**（组件规范显式分档值优先，见 SKILL.md「HTML 生成规范」）。
+- 圆角档位映射：≥1681 = `--o-radius_control-l`、1201~1680 = `--o-radius_control-m`、841~1200 与 601~840 = `--o-radius_control-s`（值随目标社区 Token：平直社区全 4px；昇腾、昇思 16/12/8/8，与本表一致）。⚠️ **340~600 档例外**：交付稿两社区口径同为直值 8px——平直社区无 8px 控件圆角档位，该档按**设计稿直值 `8px`** 落笔并加注释说明，禁止硬套 `--o-radius_control-*`（会错成 4px）。
+- 高度范围：固定区间（px）只出现在 ≥1681 档；其余档为百分比区间（以屏幕高度为参照），下限 128px 档用 `min-height: 128px` + `max-height` 百分比表达；「全页面」= 宽高均 100%。
+- 内容区域高度范围参考映射规则，内容区间自适应，**超出则出现滚动条**（滚动只发生在内容区内部，标题区与操作区固定）。
 
-| 规格项 | 值 | Token |
-|--------|---|-------|
-| 尺寸 | 100vw × 100vh | — |
-| 背景颜色 | rgba(0,0,0,0.45) | `--o-color-mask` |
-| 点击行为 | 关闭对话框（可配置） | — |
-| z-index | 1000（高于其他元素） | — |
+**对齐规则**：
+
+- 模态弹窗在 PC 端（含 Pad 设备）对齐方式为**水平、垂直居中**显示
+- 非模态弹窗位置可自定义，通常**跟随触发对象**
+- 移动端普通弹窗（对话框弹窗、半屏弹窗）对齐规则为**底部对齐**，弹窗从底部滑入，符合移动端操作习惯；**对话框弹窗默认为紧凑面板**——距屏幕下、左、右各 24px、高度自适应内容、内容居中（2026-12-07 维护者裁定），内容较多的输入类、筛选类操作才使用全屏样式
+- 移动端运营弹窗对齐规则为**垂直居中对齐**，宽度可结合业务需求且遵循栅格自定义，**高度范围 320px～468px**
+
+---
+
+### 尺寸选型建议（内容量 → 档位判定）
+
+> 交付稿五档表给出了各档宽度 / 高度参数，未给出「内容量 → 档位」的判定程序——生成实测出现「尺寸未按内容选档」，本节按设计常识补位：**分界值为推断项（需维护者确认后转正，「规范未覆盖时的分级处理」口径）**。判定链固定三步，楼层工单与规格提取表必须完整呈现判定链：内容分类（确认 / 操作 / 提示 / 运营，见 Part A 适用场景）→ 内容量（正文行数 / 控件数 / 按钮数 / 列表项数）→ 对照下表落档；禁止跳步凭印象定档。
+
+| 档位 | 宽度（≥1681 档） | 适用内容形态 | 判定要点 |
+|---|---|---|---|
+| S | 24 栅格占 6 列 | 确认类 / 提示类：正文 ≤2 行 + ≤2 颗按钮 | 删除确认、关闭工单、「我知道了」 |
+| M | 24 栅格占 10 列 | 确认类长文；操作类简单表单（≤4 控件）；单选 / 多选 / 日期列表 | 表单单列、列表 ≤8 项 |
+| L | 24 栅格占 14 列 | 操作类复杂表单（≥5 控件）、可编辑表格、带说明的多列表单 | 表单跨 2 列或含分组 |
+| XL | 24 栅格占 16 列 | 运营类宣传图文、需要大版面配图 | 关闭按钮外置（PC 运营形态） |
+
+- 介于两档之间取小档——弹窗打断程度与内容量正相关，宁小勿大（推断项，待维护者确认）
+- 内容量超出 XL 高度上限（780px，≥1681 档）时改整页承载，禁止加高弹窗
+- 非模态弹窗（NPS / 评分等）尺寸可自定义（Part A 变体说明），不套用本表
 
 ---
 
 ### 颜色 Token 映射
 
-#### 弹窗容器
+> 色值均为交付稿直值；Token 名按 component-doc-spec 对照。半透明写法用现代斜杠语法 `rgb(var(--o-grey-14) / 0.8)`，禁止 `rgba(var(--o-grey-14), 0.8)` 混用形式。
 
-| 区域 | Light 模式 | Dark 模式 | Token | RGB 值 |
-|------|-----------|----------|-------|--------|
-| 容器背景 | `white` | `grey-4` | `--o-color-fill2` | rgb(255,255,255) → rgb(36,36,39) |
-| 容器圆角 | `var(--o-radius_control-s)`（openEuler 4px / Ascend 8px，随目标社区 token） | 同左 | `radius_control-s` | — |
-| 容器阴影 | rgba(0,0,0,0.12) | rgba(0,0,0,0.35) | — | x=0 y=16 blur=48 spread=-8 |
+| 元素 | Token | Light（交付稿直值） | Dark（Token 翻转） |
+|------|-------|--------------------|-------------------|
+| 面板背景 | `--o-color-fill2` | `rgb(255,255,255)` | Dark 值（随主题翻转） |
+| 标题文字 | `--o-color-info1` | 黑 `rgb(0,0,0)` | 白（随主题翻转） |
+| 正文文字 | `--o-color-info2` | 黑 @ 0.8 | 白 @ 0.8（随主题翻转） |
+| 关闭图标 | `--o-color-info2` | 黑 @ 0.8 | 白 @ 0.8（随主题翻转） |
+| 关闭图标 hover | `--o-color-primary2` | `rgb(81,119,202)` | Dark 值 |
+| 关闭图标 active | `--o-color-primary3` | `rgb(0,39,147)` | Dark 值 |
+| 分割线（ODivider） | `--o-color-control4` | 黑 @ 0.1 | 白 @ 0.15（随主题翻转） |
+| 蒙层 | 直值 `rgba(0,0,0,0.4)` | 黑 @ 0.4 | 两主题一致（交付稿未定义深色蒙层，不随主题翻转） |
+| 主操作按钮（实心） | OButton solid：底 `--o-color-primary1` / 文字 `--o-color-fill2` | `rgb(0,47,167)` / 白 | Dark 值 |
+| 次操作按钮（描边） | OButton outline：描边+文字 `--o-color-primary1` | `rgb(0,47,167)` | Dark 值 |
+| 危险操作主按钮（移动端删除） | `--o-color-danger1` | `rgb(var(--o-red-6))`（交付稿示例直值 `#e60012`） | Dark 值 |
+| 表单占位/禁用文字（内容区控件） | `--o-color-info4` | 黑 @ 0.4 | 白 @ 0.4（随主题翻转） |
 
-#### 标题区
-
-| 区域 | Light 模式 | Dark 模式 | Token | RGB 值 |
-|------|-----------|----------|-------|--------|
-| 标题文字 | `grey-14` (rgb(0,0,0)) | `grey-14` (rgb(255,255,255)) | `--o-color-info1` | — |
-| 分割线 | `grey-14 @ 0.15` | `grey-14 @ 0.15` | `--o-color-control3` | — |
-| Alert 图标 | `warning-6` (rgb(234,135,50)) | `warning-5` (rgb(239,163,82)) | `--o-color-warning1` | — |
-| Info 图标 | `brand-6` (rgb(0,47,167)) | `brand-5` (rgb(73,122,248)) | `--o-color-primary1` | — |
-
-#### 内容区
-
-| 区域 | Light 模式 | Dark 模式 | Token | RGB 值 |
-|------|-----------|----------|-------|--------|
-| 正文文字 | `grey-10` (rgb(78,89,104)) | `grey-8` (rgb(167,172,181)) | `--o-color-info2` | — |
-| 辅助说明文字 | `grey-9` (rgb(134,142,156)) | `grey-7` (rgb(117,123,139)) | `--o-color-info3` | — |
-
-#### 底部操作区
-
-| 区域 | Light 模式 | Dark 模式 | Token | RGB 值 |
-|------|-----------|----------|-------|--------|
-| 分割线 | `grey-14 @ 0.15` | `grey-14 @ 0.15` | `--o-color-control3` | — |
-| 取消按钮文字 | `brand-6` (rgb(0,47,167)) | `brand-5` (rgb(73,122,248)) | `--o-color-primary1` | — |
-| 取消按钮描边 | `brand-6 @ 1px` | `brand-5 @ 1px` | `--o-color-primary1` | — |
-| 确认按钮背景 | `brand-6` (rgb(0,47,167)) | `brand-5` (rgb(73,122,248)) | `--o-color-primary1` | — |
-| 确认按钮文字 | `white` | `white` | `--o-color-fill2` | — |
-| Disabled 按钮 | `brand-3` (rgb(132,161,220)) | `brand-3` (rgb(29,51,120)) | `--o-color-primary4` | — |
-
-#### 遮罩层
-
-| 区域 | Light/Dark 模式 | Token | RGB 值 |
-|------|----------------|-------|--------|
-| 遮罩背景 | rgba(0,0,0,0.45) | `--o-color-mask` | — |
+> 按钮内部规格（hover/active/disabled 全态）以 button.md 为唯一真源，本表只列弹窗语境下的选用。
 
 ---
 
 ### 字体样式映射
 
-| 使用场景 | 字号 Token | 行高 Token | 字重 Token | 字号值 | 行高值 |
-|---------|-----------|-----------|-----------|-------|-------|
-| 标题文字 | `font_size-text3` | `line_height-text3` | `font_weight-semibold` | 18px | 26px |
-| 正文内容 | `font_size-text2` | `line_height-text2` | `font_weight-regular` | 16px | 24px |
-| 辅助说明 | `font_size-text2` | `line_height-text2` | `font_weight-regular` | 16px | 24px |
-| 按钮文字 | `font_size-text2` | `line_height-text2` | `font_weight-semibold` | 16px | 24px |
+| 使用场景 | ≥1681 档 | 其余档（1201↓） | 字重 | 颜色 |
+|---------|----------|----------------|------|------|
+| 标题 | 24px / 32（`h2`） | 20px / 28（`h4`）、18px / 26（`text2`） | `--o-font_weight-semibold`（600） | `--o-color-info1` |
+| 正文 | 16px / 24（`text1`） | 14px / 22（`tip1`） | `--o-font_weight-regular`（400） | `--o-color-info2` |
+| 按钮文字 | OButton L：16px / 24（`text1`） | 同左（按钮规格不随弹窗断点变化） | `--o-font_weight-regular`（400） | 见颜色映射表 |
 
-字体族：`HarmonyHeiTi`（Regular/SemiBold）
+字体族：全局铁律 HarmonyOS Sans / HarmonyHeiTi（交付稿标注 HarmonyHeiTi），引用 `--o-font_family`。
+
+---
+
+### 组件层级结构（DOM 代码块）
+
+> 可直接拷贝的骨架；类名为 BEM。必选/非必选节点已逐个标注（非必选节点按内容形态裁剪，禁止全量输出）。
+
+```html
+<!-- 模态弹窗：蒙层 + 面板；非模态弹窗去掉 .o-dialog__mask -->
+<div class="o-dialog-layer">                                      <!-- 蒙层（必选·模态） -->
+  <div class="o-dialog o-dialog--m" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+    <button class="o-dialog__close" type="button" aria-label="关闭">  <!-- 关闭图标（非必选）：assets/public icons/icon-关闭.svg 内联搬运，fill 改 currentColor -->
+      <svg viewBox="0 0 24 24" width="24" height="24"><!-- 形状路径见「图标资源」 --></svg>
+    </button>
+    <div class="o-dialog__header" id="dlg-title">标题</div>          <!-- 标题区（非必选） -->
+    <div class="o-dialog__body">                                    <!-- 内容区（必选） -->
+      内容文本 / 表单控件 / 列表 / 选择器…
+    </div>
+    <div class="o-dialog__footer">                                  <!-- 操作区（非必选；PC 形态） -->
+      <button class="o-button o-button--L o-button--solid" type="button">确定</button>
+      <button class="o-button o-button--L o-button--outline" type="button">取消</button>
+    </div>
+    <!-- 移动端（≤600 档）操作区换为文本按钮页脚：并排等分、中间 1px 分隔线、取消在左（与上方胶囊页脚按断点二选一渲染）
+    <div class="o-dialog__footer o-dialog__footer--text">
+      <button class="o-textbtn" type="button">取消</button><span class="o-textbtn-divider"></span>
+      <button class="o-textbtn o-textbtn--danger" type="button">删除</button>
+    </div> -->
+  </div>
+</div>
+```
+
+```css
+/* 关键几何（≥1681 档基准；其余档按五档表覆盖） */
+.o-dialog-layer {
+  position: fixed; inset: 0;
+  background: rgba(0, 0, 0, 0.4);                                 /* 蒙层，两主题一致 */
+  display: flex; align-items: center; justify-content: center;    /* PC 水平垂直居中 */
+}
+.o-dialog {
+  position: relative;
+  width: var(--o-r-grid-10);                                      /* 宽度挂靠栅格，随尺寸/断点取 N */
+  max-height: var(--dlg-max-h); min-height: var(--dlg-min-h);     /* 高度范围，随尺寸/断点取值 */
+  background: var(--o-color-fill2);
+  border-radius: var(--o-radius_control-l);                       /* 值随目标社区；≤600 档直值 8px */
+  box-shadow: var(--o-shadow-1);
+  padding: 32px;                                                  /* 内边距随档 32/24/16 */
+  display: flex; flex-direction: column;
+}
+.o-dialog__close {
+  position: absolute; top: 12px; right: 12px;
+  width: 24px; height: 24px;
+  color: var(--o-color-info2);
+}
+.o-dialog__header {
+  font-size: var(--o-font_size-h2); line-height: var(--o-line_height-h2);
+  font-weight: var(--o-font_weight-semibold);
+  color: var(--o-color-info1);
+  text-align: center;                                             /* 标题居中 */
+  margin-bottom: 16px;                                            /* 标题区 → 内容区（间距 4） */
+}
+.o-dialog__body {
+  flex: 1; min-height: 0; overflow-y: auto;                       /* 内容自适应，超出滚动 */
+  font-size: var(--o-font_size-text1); line-height: var(--o-line_height-text1);
+  color: var(--o-color-info2);                                    /* 黑 @ 0.8，随主题翻转 */
+  text-align: left;                                               /* 正文左对齐 */
+}
+.o-dialog__footer {
+  display: flex; align-items: center; justify-content: center;    /* 按钮组居中 */
+  gap: 16px;                                                      /* 按钮间距（间距 4） */
+  margin-top: 24px;                                               /* 内容区 → 操作区（间距 5） */
+}
+```
 
 ---
 
 ### 图标资源
 
-本 skill 使用 OpenDesign 图标库中的标准图标，位于 [`references/assets/dialog/`](../references/assets/dialog/)（如需自定义图标可从此路径引用）。
-
-| 文件 | 对应类型 | SVG 文件尺寸 | 说明 |
-|------|---------|------------|------|
-| [`alert-icon.svg`](../references/assets/dialog/alert-icon.svg) | `type=alert` | 24×24 | 警告图标（⚠️），fill: `--o-color-warning1` |
-| [`info-icon.svg`](../references/assets/dialog/info-icon.svg) | `type=info` | 24×24 | 信息图标（ℹ️），fill: `--o-color-primary1` |
-| [`close-icon.svg`](../references/assets/dialog/close-icon.svg) | 关闭按钮 | 24×24 | 关闭图标（✕），fill: `--o-color-info3` |
-
-> **HTML 内联使用注意**：SVG 文件尺寸为 24×24，内联时保持 `viewBox="0 0 24 24"`、`width="24" height="24"`。Alert 和 Info 图标仅在对应对话框类型中显示于标题左侧。
-
----
-
-### 组件层级结构
-
-```
-ODialog（OVERLAY，fixed 定位，z-index: 1000）
-│  GUID: 1042:20396（基础组件节点）
-│  Width: 100vw | Height: 100vh
-│  Position: fixed, top: 0, left: 0
-│
-├── [遮罩层 Overlay RECTANGLE]
-│   GUID: （遮罩层子节点）
-│   Width: 100vw | Height: 100vh
-│   fill: rgba(0,0,0,0.45) → Token: `--o-color-mask`
-│   onClick: onClose（可配置是否点击关闭）
-│
-└── [弹窗容器 Dialog FRAME]
-    GUID: 1042:20396（主容器）
-    Width: 480px（medium 默认）| Height: auto（max 80vh）
-    cornerRadius: `var(--o-radius_control-s)`（openEuler 4px / Ascend 8px——按目标社区 token）
-    fill: rgb(255,255,255) → Token: `--o-color-fill2`
-    boxShadow: x=0 y=16 blur=48 spread=-8 rgba(0,0,0,0.12)
-    Position: absolute, top: 50%, left: 50%, transform: translate(-50%, -50%)
-    Auto Layout: VERTICAL
-    │
-    ├── [标题区 Header FRAME]
-    │   GUID: （Header 子节点）
-    │   Width: 100% | Height: 56px
-    │   Auto Layout: HORIZONTAL, alignItems: center
-    │   autoLayoutPadding: 16px（top/bottom）, 24px（left/right）
-    │   borderBottom: 1px solid → Token: `--o-color-control3` @ 0.15
-    │   │
-    │   ├── [图标 Icon INSTANCE]（仅 alert/info 类型）
-    │   │   GUID: （图标实例）
-    │   │   Width: 24px | Height: 24px
-    │   │   marginRight: 8px
-    │   │   fill: alert=`--o-color-warning1` / info=`--o-color-primary1`
-    │   │
-    │   └── [标题文本 Title PARAGRAPH]
-    │       GUID: （标题文本节点）
-    │       Width: auto | Height: auto
-    │       fontFamily: HarmonyHeiTi
-    │       fontStyle: SemiBold
-    │       fontSize: 18px → Token: `font_size-text3`
-    │       lineHeight: 26px → Token: `line_height-text3`
-    │       fill: rgb(0,0,0) → Token: `--o-color-info1`
-    │       nodeText: "标题"
-    │
-    ├── [内容区 Body FRAME]
-    │   GUID: （Body 子节点）
-    │   Width: 100% | Height: auto（maxHeight: 60vh）
-    │   Auto Layout: VERTICAL
-    │   autoLayoutPadding: 24px（四周）
-    │   overflow: auto（超出滚动）
-    │   │
-    │   ├── [内容文本 Content PARAGRAPH]（confirm/alert 类型）
-    │   │   GUID: （内容文本节点）
-    │   │   Width: 100% | Height: auto
-    │   │   fontFamily: HarmonyHeiTi
-    │   │   fontStyle: Regular
-    │   │   fontSize: 16px → Token: `font_size-text2`
-    │   │   lineHeight: 24px → Token: `line_height-text2`
-    │   │   fill: rgb(78,89,104) → Token: `--o-color-info2`
-    │   │   textAlign: center（confirm/alert）/ left（form）
-    │   │   nodeText: "对话框内容..."
-    │   │
-    │   └── [表单控件 × N]（form 类型）
-    │       OInput / OSelect / OCheckbox / ORadio / OTextarea 等
-    │       具体规格见各组件 Skill
-    │
-    └── [底部操作区 Footer FRAME]
-        GUID: （Footer 子节点）
-        Width: 100% | Height: 64px
-        Auto Layout: HORIZONTAL, justifyContent: flex-end, alignItems: center
-        autoLayoutPadding: 16px（top/bottom）, 24px（left/right）
-        borderTop: 1px solid → Token: `--o-color-control3` @ 0.15
-        gap: 12px → Token: `gap-3`
-        │
-        ├── [取消按钮 Cancel OButton INSTANCE]
-        │   GUID: （取消按钮实例）
-        │   Width: auto | Height: 32px
-        │   variant: "outline"
-        │   nodeText: "取消"
-        │   onClick: onCancel
-        │
-        └── [确认按钮 Confirm OButton INSTANCE]
-            GUID: （确认按钮实例）
-            Width: auto | Height: 32px
-            variant: "solid"
-            color: "brand"
-            nodeText: "确定"
-            onClick: onConfirm
-```
-
----
-
-### 变体 componentKey 速查
-
-| 变体组合 | node_id | 尺寸 | 说明 |
-|---------|---------|------|------|
-| size=small, type=confirm, state=normal, Dark=off | `1042:20396-001` | 360×auto | 小型确认框，浅色 |
-| size=medium, type=confirm, state=normal, Dark=off | `1042:20396` | 480×auto | 中型确认框，浅色（默认） |
-| size=large, type=confirm, state=normal, Dark=off | `1042:20396-002` | 720×auto | 大型确认框，浅色 |
-| size=medium, type=alert, state=normal, Dark=off | `1042:20396-010` | 480×auto | 警告对话框，浅色 |
-| size=medium, type=info, state=normal, Dark=off | `1042:20396-020` | 480×auto | 信息对话框，浅色 |
-| size=medium, type=form, state=normal, Dark=off | `1042:20396-030` | 480×auto | 表单对话框，浅色 |
-| size=medium, type=confirm, state=loading, Dark=off | `1042:20396-100` | 480×auto | 加载状态，浅色 |
-| size=medium, type=confirm, state=disabled, Dark=off | `1042:20396-200` | 480×auto | 禁用状态，浅色 |
-| size=medium, type=confirm, state=normal, Dark=on | `1042:20396-off` | 480×auto | 中型确认框，深色 |
-
-> **注意**：componentKey 需从 Pixso 组件面板获取实际值，上述为示例编号。完整变体组合共 24 种（4 size × 4 type × 3 state × 2 theme，部分组合可能不存在）。
-
----
-
-### Pixso 操作速查
-
-1. **插入组件**：组件面板搜索「ODialog」或「对话框」，拖入画布
-2. **切换尺寸**：右侧面板 → size 属性 → 选择 `small` / `medium` / `large` / `fullscreen`
-3. **切换类型**：右侧面板 → type 属性 → 选择 `confirm` / `alert` / `info` / `form`
-4. **切换状态**：右侧面板 → state 属性 → 选择 `normal` / `loading` / `disabled`
-5. **切换主题**：右侧面板 → Dark 属性 → 选择 `off` / `on`
-6. **修改标题**：双击进入 Header → 双击标题文本图层修改内容
-7. **修改内容**：双击进入 Body → 修改文本或添加/编辑表单控件
-8. **修改按钮文案**：双击进入 Footer → 双击按钮实例修改文字
-9. **调整内容区高度**：选中 Body → 拖拽边缘或设置 maxHeight 约束
-10. **配置关闭方式**：设置遮罩层 onClick 事件或添加关闭按钮
+| 图标 | 来源 | 规格 |
+|------|------|------|
+| 关闭 X（面板内） | ✅ `references/assets/public icons/icon-关闭.svg`（逐属性搬运；fill 由 rgb(0,0,0)@0.8 改 `currentColor`，随主题与交互态翻转——颜色替换为语义 Token 属图标处理规范允许项） | 24×24 热区、X 字形约 13px 线性（交付稿 12×12 口径），颜色继承 `--o-color-info2`、hover `--o-color-primary2`、active `--o-color-primary3` |
+| 关闭 X（PC 运营外置） | 手写线性 SVG（assets 无 20×20 白色变体，HTML 注释注明） | X 字形 20×20、白色 @ 0.8（浮于蒙层之上） |
+| 关闭 X（移动端运营下方） | 手写线性 SVG（交付稿为昇腾 16px 关闭图标，assets 无对应资源，注明） | 24×24 热区、白色描边圆圈 ⌀18 + 白色 X，居中 |
+| 评分星组（评分 / NPS 类内容） | ✅ `references/assets/public icons/` 评分星资源——`icon-评分星全星.svg`（实）/ `icon-评分星默认.svg`（空）/ `icon-评分半星.svg`（半，半星评分形态）（逐属性搬运 d 与 fill-rule；fill 颜色替换为语义 Token：全星 rgb(0,47,167) → `--o-color-primary1`、默认星黑 @ 0.25 → `rgb(var(--o-grey-14) / 0.25)`，Dark 随主题翻转） | 20×20 星形（交付稿评分实例「矢量 47 / 矢量 45」口径） |
 
 ---
 
 ### 注意事项
 
-- **模态特性**：Dialog 打开时，页面其他区域被遮罩层覆盖且不可交互，直到 Dialog 关闭
-- **焦点管理**：Dialog 打开后，焦点应自动移至 Dialog 内的第一个可交互元素（通常是确认按钮）；关闭后恢复到触发元素
-- **ESC 键关闭**：支持按 ESC 键关闭 Dialog（可通过配置禁用）
-- **点击遮罩关闭**：默认支持点击遮罩层关闭 Dialog（可通过配置禁用）
-- **滚动处理**：当内容区超过 maxHeight 时，仅在 Body 区域内部滚动，Header 和 Footer 固定不动
-- **Body 最小高度**：即使内容很少，Body 也应保持至少 64px 高度以保证视觉平衡
-- **按钮顺序**：Footer 区按钮从右到左依次为「确认」→「取消」（符合 F 型视觉动线）
-- **按钮文案**：根据 type 和场景动态调整，如 delete 场景确认按钮应为「删除」，danger 样式
-- **Loading 状态**：state=loading 时，Body 区显示 OLoading 组件，Footer 按钮设为 disabled
-- **Disabled 状态**：state=disabled 时，所有交互元素（按钮、表单控件）均不可点击，降低透明度
-- **Alert 类型视觉强化**：type=alert 时，标题区显示警告图标（⚠️），确认按钮可选用 danger 色（`color="danger"`）
-- **Info 类型辅助说明**：type=info 时，标题区显示信息图标（ℹ️），适合展示帮助文档或操作指引
-- **Form 类型校验**：type=form 时，建议在 Footer 左侧增加「重置」按钮，并集成表单校验逻辑
-- **Fullscreen 移动端适配**：size=fullscreen 时，容器圆角改为 0px，左右 padding 增加至 16px
-- **Z-index 层级**：确保 Dialog 的 z-index（1000）高于页面上其他浮动元素（Dropdown、Popover 等）
-- **动画效果**：打开/关闭时建议添加淡入淡出+轻微缩放动画（opacity 0→1, scale 0.95→1, duration 200ms）
-- **无障碍访问**：需设置 role="dialog"，aria-modal="true"，aria-labelledby 指向标题，aria-describedby 指向内容描述
+- **模态阻断**：模态弹窗打开期间下层页面被蒙层覆盖且不可交互，直到任务完成或关闭
+- **滚动只发生在内容区**：内容超出高度范围时仅内容区滚动，标题区与操作区固定不动
+- **内容区自适应**：内容区域高度范围参考映射规则，内容区间自适应，超出则出现滚动条
+- **按钮数量由内容分类决定**：见 Part C 总表；禁止在规范之外给弹窗追加第三颗按钮（重置按钮仅出现在「操作类 · 高级筛选」行）
+- **按钮样式归 OButton**：弹窗规范只约束「用哪几颗、什么次序、怎么对齐」，按钮内部态（hover/active/disabled）一律按 button.md，禁止在弹窗内自绘按钮样式
+- **删除类危险操作**：移动端删除确认的主按钮文字用危险色（交付稿示例 #e60012 → `--o-color-danger1`）；PC 交付稿示例（关闭工单）主按钮仍为品牌蓝
+- **关闭位置三种**：面板内右上（通用）、面板外右上 16px（PC 运营）、面板正下方 8px 白圈（移动端运营）——禁止混用
+- **键鼠与无障碍**：交付稿未标注键盘交互与焦点管理规格，不做专属规定；无障碍基线按常规执行（`role="dialog"`、`aria-modal`、标题 `aria-labelledby`），属通用推断项，如有异议以设计侧裁定为准
+- **移动端按钮区**：对话框弹窗与半屏弹窗的操作按钮一律为**文本按钮**——并排等分、高 44px、中间 1px 分隔线（`rgb(var(--o-grey-14) / 0.15)`），取消在左、确定/删除在右，删除等危险操作用危险色文字（`--o-color-danger1`）；PC 操作区仍为 OButton L 实心/描边按钮居中排列（两种页脚形态按断点切换）
 
 ---
 
 ## Part C：交互与状态
 
+### 内容四分类行为总表
+
+> 🔴 交付稿「如何使用」节四张表的合并转录（使用设备 / 弹窗形式 / 弹窗内容 / 操作按钮 / 消失方式 / 使用场景）。操作按钮栏次序即按钮排列次序（左 → 右）。
+
+**确认类弹窗** — 用于提供给用户对于系统指定操作的二次确认，包括操作确认、权限确认：
+
+| 使用设备 | 弹窗形式 | 弹窗内容 | 操作按钮 | 消失方式 | 使用场景 |
+|---------|---------|---------|---------|---------|---------|
+| PC端 | 模态弹窗 | 操作确认，如删除等需要用户明确下发命令的 | 确定、取消 | 点击确定、取消按钮，或点击弹窗关闭按钮 | 关闭工单、删除等 |
+| 移动端 | 模态弹窗（对话框） | 操作确认，如删除等需要用户明确下发命令的 | 取消、确定/删除 | 点击确定/删除、取消按钮，或点击弹窗外的蒙层区域 | 关闭工单、删除等 |
+| PC端 | 模态弹窗 | 权限确认/信息确认，作为后续操作的前提条件 | 同意 | 点击同意按钮，或点击弹窗关闭按钮取消操作 | 同意协议 |
+| 移动端 | 模态弹窗（对话框） | 权限确认/信息确认，作为后续操作的前提条件 | 同意、不同意 | 点击同意、不同意按钮，或点击弹窗外的蒙层区域取消 | 同意协议 |
+
+**操作类弹窗** — 主要用于执行指定任务或操作，或通过表单收集并提交用户输入信息：
+
+| 使用设备 | 弹窗形式 | 弹窗内容 | 操作按钮 | 消失方式 | 使用场景 |
+|---------|---------|---------|---------|---------|---------|
+| PC端 | 模态弹窗 | 表单/可编辑表格 | 确定、取消 | 点击确定、取消按钮，或点击弹窗关闭按钮 | 配置团队、新增团队成员 |
+| 移动端 | 模态弹窗（对话框） | 输入类组件 | 取消、保存/确定 | 点击确定/保存、取消按钮，或点击两次返回（第一次是收起键盘） | — |
+| PC端 | **非模态弹窗** | 满意度评价 | 确定 | 点击确定按钮，或点击弹窗关闭按钮取消操作 | NPS/NSS 评价、五星评分 |
+| 移动端 | 模态弹窗（半屏） | 评分 | 取消、确定 | 点击确定、取消按钮，或点击弹窗外的蒙层区域取消 | — |
+| 移动端 | 模态弹窗（对话框） | 单选列表框 | 无 | 选择一个列表项，或点击弹窗外的蒙层区域取消 | 对象选择、排序方式选择 |
+| 移动端 | 模态弹窗（对话框） | 多选列表框 | 取消、确定 | 选择列表项后点击确定、取消按钮，或点击弹窗外的蒙层区域取消 | 多选配置 |
+| 移动端 | 模态弹窗（对话框） | 日期、时间选择器 | 取消、确定 | 选择选择器内容后点击确定、取消按钮，或点击弹窗外的蒙层区域取消 | 多选配置 |
+| 移动端 | 模态弹窗（对话框） | 筛选列表 | 重置、确定 | 选择选择器内容后点击确定、取消按钮，或点击弹窗外的蒙层区域；点击重置按钮回归初始配置状态 | 高级筛选 |
+
+**提示类弹窗** — 通常用于提供需用户关注的、与当前任务相关的消息：
+
+| 使用设备 | 弹窗形式 | 弹窗内容 | 操作按钮 | 消失方式 | 使用场景 |
+|---------|---------|---------|---------|---------|---------|
+| PC端 | 模态弹窗 | 信息提示 | 确定 / 我知道了 | 点击操作按钮，或点击弹窗关闭按钮 | 确认、我知道了 |
+| 移动端 | 模态弹窗（半屏） | — | NA | 点击弹窗之外的蒙层区域收起 | — |
+
+**运营类弹窗** — 通常用来吸引用户的注意力，以达到推广产品、服务或者通知用户重要信息的目的：
+
+| 使用设备 | 弹窗形式 | 弹窗内容 | 操作按钮 | 消失方式 | 使用场景 |
+|---------|---------|---------|---------|---------|---------|
+| PC端 | 模态弹窗 | 宣传/运营推送（尺寸可自定义，关闭按钮位于弹窗外部） | 关闭按钮 | 点击整个弹窗进入对应页面，或点击关闭按钮取消操作 | 广告推送、荣誉达成等 |
+| 移动端 | 模态弹窗 | 宣传/运营推送 | 关闭按钮 | 点击整个弹窗进入对应页面，或点击关闭按钮取消操作 | 广告推送、荣誉达成等 |
+
+**蒙层关闭口径（从上表归纳）**：PC 端模态弹窗消失方式仅列「按钮 + 关闭图标」，未列蒙层点击；移动端各行均含「点击弹窗外蒙层区域」。生成 PC 弹窗时**不要默认给蒙层挂关闭行为**，按本表逐行实现。
+
+---
+
+### 关闭按钮三形态
+
+| 形态 | 位置 | 规格 | 适用 |
+|------|------|------|------|
+| 面板内右上 | 面板内部右上角 | 24×24 热区，距上/右 12px，X 字形 12×12，`--o-color-info2`；hover `--o-color-primary2`，active `--o-color-primary3` | PC / 移动端通用（模态与非模态） |
+| 面板外右上（PC 运营） | 面板外部右上侧 | 距面板右缘 16px、顶对齐面板顶；X 字形 20×20，白 @ 0.8，浮于蒙层之上 | 仅 PC 运营类弹窗 |
+| 面板正下方（移动端运营） | 面板下方居中 | 距面板底 8px；白色描边圆圈 + 白色 X（24×24 热区） | 仅移动端运营类弹窗 |
+
+> 面板内关闭图标为非必选节点：是否提供关闭图标按业务与消失方式表确定（如移动端「点击两次返回」形态不提供面板内关闭）。
+
+---
+
 ### 交互状态
 
 | 元素 | 状态 | 视觉表现 |
 |------|------|---------|
-| 弹窗容器 | Normal | 正常显示，阴影完整，圆角随目标社区 token（`--o-radius_control-s`） |
-| 弹窗容器 | Loading | 内容区显示加载动画，Footer 按钮 disabled |
-| 弹窗容器 | Disabled | 整体透明度降至 0.6，所有交互元素 disabled |
-| 遮罩层 | Normal | 半透明黑色背景（rgba(0,0,0,0.45)），可点击关闭 |
-| 遮罩层 | 不可关闭 | 同上视觉效果，但点击不触发关闭 |
-| 确认按钮 | Hover | 背景色加深（`--o-color-primary1` → `--o-color-primary2`） |
-| 确认按钮 | Active | 背景色进一步加深（`--o-color-primary2` → `--o-color-primary3`） |
-| 确认按钮 | Disabled | 背景变为 `--o-color-primary4`，cursor: not-allowed |
-| 取消按钮 | Hover | 描边和文字色加深（`--o-color-primary1` → `--o-color-primary2`） |
-| 取消按钮 | Active | 描边和文字色进一步加深 |
-| 取消按钮 | Disabled | 描边和文字色变为 `--o-color-primary4`, cursor: not-allowed |
-| 关闭按钮 | Hover | 图标颜色加深（`--o-color-info3` → `--o-color-info2`） |
-| 表单控件 | Normal/Focus/Error | 见各组件 Skill（OInput/ORadio 等） |
+| 蒙层 | 常态 | 黑 @ 0.4 铺满视口；点击行为按内容分类总表的消失方式 |
+| 面板 | 常态 | 白底 + 阴影 + 档位圆角；宽度/字号/内边距/圆角按五档表随断点切换 |
+| 关闭图标 | Default | `--o-color-info2`（黑 @ 0.8） |
+| 关闭图标 | Hover | `--o-color-primary2`（只变色，不改字重） |
+| 关闭图标 | Active | `--o-color-primary3` |
+| 主操作按钮 | 全态 | OButton solid 规格（button.md 唯一真源） |
+| 次操作按钮 | 全态 | OButton outline 规格 |
+| 危险主按钮 | 全态 | OButton solid + `--o-color-danger1` 色系（danger 档 hover/active 按 button.md） |
+| 内容区控件 | 全态 | 见各控件组件 Skill（OInput / OSelect / OCheckbox …） |
+
+> 字重铁律：hover / press / focus 一律不改字重；禁用态为终态，交互态不得生效（hard-constraints §2.1 / §2.2）。
 
 ---
 
-### 状态切换逻辑
+### 移动端行为
 
-- **Normal → Loading**：Body 内容替换为 OLoading 组件，Footer 所有按钮变为 disabled 态
-- **Loading → Normal**：恢复 Body 原始内容，Footer 按钮恢复正常态
-- **Normal → Disabled**：整体透明度降至 0.6，所有交互元素 disabled，遮罩层仍可点击关闭（除非特别配置）
-- **Disabled → Normal**：恢复正常透明度和交互能力
-- **打开动画**：遮罩层 opacity 0→1（150ms），弹窗容器 opacity 0→1 + scale 0.95→1（200ms），ease-out 缓动
-- **关闭动画**：反向执行（遮罩层 opacity 1→0，弹窗容器 opacity 1→0 + scale 1→0.95），动画结束后从 DOM 移除
-- **Focus 管理**：打开时 Focus 移入 Dialog 内，关闭时 Focus 返回触发元素（Trap Focus）
-
----
-
-### 键盘交互
-
-| 按键 | 行为 | 条件 |
-|------|------|------|
-| `ESC` | 关闭 Dialog | 默认启用（可配置禁用） |
-| `Tab` | 在 Dialog 内可交互元素间循环切换 | Focus Trap 生效 |
-| `Shift + Tab` | 反向循环切换 Focus | Focus Trap 生效 |
-| `Enter` | 触发确认按钮点击事件 | Focus 在确认按钮上时 |
-| `Space` | 触发当前 Focus 元素点击 | 按钮/复选框/单选框等 |
-
-> **Focus 顺序**（Tab 键循环路径）：
-> 关闭按钮（如有）→ 标题链接（如有）→ Body 内第一个表单控件 → ... → Body 内最后一个表单控件 → 取消按钮 → 确认按钮 → 回到关闭按钮
-
----
-
-### 不同类型的交互细节
-
-#### Confirm 类型（标准确认框）
-
-- **典型流程**：用户触发操作 → 弹出 Confirm Dialog → 用户阅读内容 → 点击「确定」或「取消」
-- **按钮默认文案**：「取消」+「确定」
-- **内容区文本对齐**：居中对齐（textAlign: center）
-- **使用场景**：删除确认、提交确认、退出确认等二选一决策
-
-#### Alert 类型（警告框）
-
-- **视觉增强**：标题左侧显示 ⚠️ 警告图标（24×24px，fill: `--o-color-warning1`）
-- **按钮样式**：确认按钮可选用 `color="danger"` 突出风险操作
-- **按钮文案建议**：「取消」+「删除」/「继续」/「确认」
-- **内容区文本对齐**：居中对齐
-- **使用场景**：危险操作确认（删除数据、不可逆操作）、重要警告通知
-
-#### Info 类型（信息展示框）
-
-- **视觉增强**：标题左侧显示 ℹ️ 信息图标（24×24px，fill: `--o-color-primary1`）
-- **按钮配置**：通常仅需「知道了」或「确定」按钮（单个按钮居中显示）
-- **内容区文本对齐**：左对齐（适合长文本阅读）
-- **使用场景**：功能说明、操作指引、版本更新提示、帮助文档
-
-#### Form 类型（表单对话框）
-
-- **内容区**：包含表单控件（OInput、OSelect、OTextarea、ORadio、OCheckbox 等）
-- **按钮配置**：「取消」+「确定」（确定按钮触发表单提交和校验）
-- **可选额外按钮**：Footer 左侧增加「重置」按钮清空表单
-- **内容区文本对齐**：左对齐
-- **表单校验**：点击「确定」时先校验，校验失败显示错误提示，不关闭 Dialog
-- **使用场景**：快速新建/编辑、收集用户输入、配置设置等
-
----
-
-### 交互状态完整规格
-
-#### 弹窗容器的 4 种状态
-
-| 交互状态 | 容器表现 | 遮罩层 | 内容区 | 操作按钮 |
-|---------|---------|--------|--------|---------|
-| **Normal（默认）** | 正常显示，完整阴影 | 半透明黑色，可点击关闭 | 显示正常内容 | 正常可点击 |
-| **Loading（加载中）** | 正常显示 | 半透明黑色，可点击关闭 | 显示 OLoading 动画 | Disabled 态 |
-| **Disabled（禁用）** | 整体透明度 0.6 | 半透明黑色，可点击关闭 | 显示正常内容但不可交互 | Disabled 态 |
-| **Closing（关闭中）** | 执行关闭动画 | 渐隐至透明 | 保持内容不变 | 不可交互 |
-
-#### 确认按钮的 5 种交互态
-
-| 交互状态 | 背景色 | 文字色 | 是否可点击 |
-|---------|--------|--------|-----------|
-| **Default** | `--o-color-primary1` | white（`--o-color-fill2`） | ✅ |
-| **Hover** | `--o-color-primary2` | white（`--o-color-fill2`） | ✅ |
-| **Pressed/Active** | `--o-color-primary3` | white（`--o-color-fill2`） | ✅ |
-| **Focus** | `--o-color-primary1` + focus ring | white（`--o-color-fill2`） | ✅ |
-| **Disabled** | `--o-color-primary4` | white（`--o-color-fill2`） | ❌ |
-
-#### 取消按钮的 5 种交互态
-
-| 交互状态 | 背景 | 描边/文字色 | 是否可点击 |
-|---------|------|------------|-----------|
-| **Default** | transparent | `--o-color-primary1` | ✅ |
-| **Hover** | `--o-color-control2-light` | `--o-color-primary2` | ✅ |
-| **Pressed/Active** | `--o-color-control3-light` | `--o-color-primary3` | ✅ |
-| **Focus** | transparent + focus ring | `--o-color-primary1` | ✅ |
-| **Disabled** | transparent | `--o-color-primary4` | ❌ |
-
-> **交互状态说明**：
-> - **Default**：组件的正常显示状态
-> - **Hover**：鼠标悬停时的状态，提供视觉反馈
-> - **Pressed/Active**：鼠标点击按下时的状态
-> - **Focus**：获得键盘焦点时的状态（显示 focus ring 轮廓）
-> - **Disabled**：不可操作的状态，使用降级颜色
+- **底部对齐滑入**：对话框弹窗与半屏弹窗从底部滑入（生产实现以 `flex-end` 对齐呈现）；内容较多的输入类、筛选类操作用全屏样式（宽度 100%、高度 100%）
+- **对话框弹窗默认形态**：紧凑底部面板——距屏幕下、左、右各 24px，高度自适应内容、内容居中，面板圆角按 ≤600 档直值 8px（2026-12-07 维护者裁定 + 交付稿移动端示例）
+- **半屏弹窗形态**：全宽贴底面板——左右贴边、底部贴底（无外边距）、仅顶部圆角（8px 直值），**整个高度不超过屏幕的 80%**（2026-12-07 维护者裁定）；标题居中、内容左对齐；内容为段落式文本输入、评分、表单或长文本辅助信息
+- **半屏收起**：提示类移动端半屏弹窗点击弹窗之外的蒙层区域收起，无操作按钮
+- **返回键**：输入类对话框「点击两次返回」消失（第一次收起键盘、第二次关闭弹窗）
+- **运营弹窗**：垂直居中弹出，宽度按栅格自定义，高度 320px～468px，关闭按钮位于弹窗下方 8px 处居中
+- **按钮排布**：对话框弹窗与半屏弹窗的操作按钮一律为**文本按钮**——并排等分、高 44px、中间 1px 分隔线，取消在左、确定/删除在右，删除等危险操作用危险色文字（交付稿移动端示例 + 2026-12-07 维护者裁定）；PC 操作区仍为 OButton L 实心/描边按钮居中排列
 
 ---
 
 ## Part D：设计变量绑定
 
-### 推荐绑定变量
+### 颜色绑定
 
-#### 容器与布局
-
-| 元素 | 属性 | 推荐变量 Token |
-|------|------|---------------|
-| 弹窗容器背景 | fill | `--o-color-fill2` |
-| 弹窗容器圆角 | cornerRadius | `radius_control-s`（值随目标社区 token） |
-| 弹窗容器阴影 | boxShadow | 自定义 DIALOG_SHADOW（非全局 Token） |
-| 遮罩层背景 | fill | `--o-color-mask` |
-| 标题区分割线 | stroke/borderColor | `--o-color-control3` @ 0.15 |
-| 底部分割线 | stroke/borderColor | `--o-color-control3` @ 0.15 |
-| Footer 按钮间距 | gap | `gap-3` |
-
-#### 文字颜色
-
-| 元素 | 属性 | 推荐变量 Token |
-|------|------|---------------|
+| 元素 | 属性 | Token |
+|------|------|-------|
+| 面板背景 | fill | `--o-color-fill2` |
 | 标题文字 | fill | `--o-color-info1` |
-| 正文内容 | fill | `--o-color-info2` |
-| 辅助说明 | fill | `--o-color-info3` |
-| 确认按钮文字 | fill | `--o-color-fill2`（白色） |
-| 取消按钮文字 | fill | `--o-color-primary1` |
-| Disabled 按钮文字 | fill | `--o-color-fill2`（白色） |
+| 正文文字 | fill | `--o-color-info2` |
+| 关闭图标（面板内） | fill | `--o-color-info2`（hover `--o-color-primary2` / active `--o-color-primary3`） |
+| 关闭图标（运营外置/下方） | fill | 白 @ 0.8（浮于蒙层，交付稿直值，无语义 Token） |
+| 分割线 | stroke | `--o-color-control4`（ODivider，规格见 divider.md） |
+| 蒙层 | fill | 直值 `rgba(0,0,0,0.4)`（无 mask 语义 Token） |
+| 主按钮 | fill/stroke | `--o-color-primary1`（OButton solid） |
+| 次按钮 | stroke/fill | `--o-color-primary1`（OButton outline） |
+| 危险主按钮 | fill/stroke | `--o-color-danger1` |
+| 控件占位文字 | fill | `--o-color-info4` |
 
-#### 图标颜色
+### 字体绑定
 
-| 元素 | 属性 | 推荐变量 Token |
-|------|------|---------------|
-| Alert 警告图标 | fill | `--o-color-warning1` |
-| Info 信息图标 | fill | `--o-color-primary1` |
-| 关闭图标 | fill | `--o-color-info3` |
+| 元素 | fontSize | lineHeight | fontWeight |
+|------|----------|------------|------------|
+| 标题（随档） | `--o-font_size-h2` / `--o-font_size-h4` / `--o-font_size-text2` | `--o-line_height-h2` / `--o-line_height-h4` / `--o-line_height-text2` | `--o-font_weight-semibold` |
+| 正文（随档） | `--o-font_size-text1` / `--o-font_size-tip1` | `--o-line_height-text1` / `--o-line_height-tip1` | `--o-font_weight-regular` |
+| 按钮文字 | `--o-font_size-text1` | `--o-line_height-text1` | `--o-font_weight-regular` |
 
-#### 按钮颜色
+### 尺寸绑定（宽度随断点取 `--o-r-grid-N`）
 
-| 元素 | 属性 | 推荐变量 Token |
-|------|------|---------------|
-| 确认按钮背景（Enabled） | fill | `--o-color-primary1` |
-| 确认按钮背景（Hover） | fill | `--o-color-primary2` |
-| 确认按钮背景（Active） | fill | `--o-color-primary3` |
-| 确认按钮背景（Disabled） | fill | `--o-color-primary4` |
-| 取消按钮描边/文字（Enabled） | stroke/fill | `--o-color-primary1` |
-| 取消按钮描边/文字（Hover） | stroke/fill | `--o-color-primary2` |
-| 取消按钮描边/文字（Disabled） | stroke/fill | `--o-color-primary4` |
-| Danger 确认按钮背景（Alert 类型） | fill | `--o-color-danger1` |
+| 元素 | ≥1681 | 1201~1680 | 841~1200 | 601~840 | 340~600 |
+|------|-------|-----------|----------|---------|---------|
+| XL 宽度 | `--o-r-grid-16` | `--o-r-grid-18` | `--o-r-grid-10` | 100% | 100% |
+| L 宽度 | `--o-r-grid-14` | `--o-r-grid-14` | `--o-r-grid-8` | 100% | 100% |
+| M 宽度 | `--o-r-grid-10` | `--o-r-grid-10` | `--o-r-grid-6` | `--o-r-grid-6` | `--o-r-grid-4`（4 列栅格满宽） |
+| S 宽度 | `--o-r-grid-6` | `--o-r-grid-6` | `--o-r-grid-4` | `--o-r-grid-6` | `--o-r-grid-4`（4 列栅格满宽） |
+| 内边距 | 32px | 24px | 16px | 16px | 16px |
+| 标题→内容 | 16px | 16px | 16px | 16px | 16px |
+| 内容→操作区 | 24px | 24px | 24px | 24px | 24px |
+| 按钮间距 | 16px | 16px | 16px | 16px | 16px |
 
-#### 字体样式
+> 高度范围逐档值见 Part B 五档表；段间距与按钮间距全档一致（交付稿仅标注基准档，跨档一致性为显式口径——若与设计稿新标注冲突，以设计稿为准并回写本文档）。
 
-| 元素 | 属性 | 推荐变量 Token | 值 |
-|------|------|---------------|-----|
-| 标题文字 | fontSize | `font_size-text3` | 18px |
-| 标题文字 | lineHeight | `line_height-text3` | 26px |
-| 标题文字 | fontStyle | `font_weight-medium` | Medium |
-| 正文/按钮文字 | fontSize | `font_size-text2` | 14px |
-| 正文/按钮文字 | lineHeight | `line_height-text2` | 22px |
-| 正文文字 | fontStyle | `font_weight-regular` | Regular |
-| 按钮文字 | fontStyle | `font_weight-medium` | Medium |
+### 特殊场景绑定
 
-#### 尺寸规格
-
-| 元素 | 属性 | 推荐值 | Token |
-|------|------|--------|-------|
-| Small 宽度 | width | 360px | — |
-| Medium 宽度 | width | 480px | — |
-| Large 宽度 | width | 720px | — |
-| Fullscreen 宽度 | width | 100% | — |
-| 标题区高度 | height | 56px | — |
-| 底部区高度 | height | 64px | — |
-| 内容区最小高度 | minHeight | 64px | — |
-| 内容区最大高度 | maxHeight | 60vh | — |
-| 标题区内边距（上下） | paddingTop/Bottom | 16px | — |
-| 标题区内边距（左右） | paddingLeft/Right | 24px | — |
-| 内容区内边距（四周） | padding | 24px | — |
-| 底部区内边距（上下） | paddingTop/Bottom | 16px | — |
-| 底部区内边距（左右） | paddingLeft/Right | 24px | — |
-| 图标尺寸 | width/height | 24px | `icon_size_control-default` |
-| 图标与标题间距 | marginRight | 8px | `gap-2` |
-
----
-
-### 特殊场景变量绑定
-
-#### Alert 类型的 Danger 按钮
-
-当 Dialog 用于危险操作（如删除确认）时，确认按钮应使用 danger 色系：
-
-| 元素 | 属性 | 推荐变量 Token |
-|------|------|---------------|
-| 危险确认按钮背景 | fill | `--o-color-danger1` |
-| 危险确认按钮 Hover | fill | `--o-color-danger2` |
-| 危险确认按钮 Active | fill | `--o-color-danger3` |
-| 危险确认按钮 Disabled | fill | `--o-color-danger4` |
-
-#### Loading 状态变量
-
-| 元素 | 属性 | 推荐变量 Token |
-|------|------|---------------|
-| 加载指示器 | 使用 OLoading 组件 | 参考 OLoading Skill |
-| 加载遮罩 | fill | `rgba(255,255,255,0.8)` |
-| 整体透明度 | opacity | 0.6（Disabled 状态） |
-
-#### 深色主题变量映射
-
-当 `Dark=on` 时，以下变量自动切换：
-
-| Light 模式 Token | Dark 模式替代值 |
-|-----------------|----------------|
-| `--o-color-fill2` (rgb(255,255,255)) | rgb(36,36,39) |
-| `--o-color-info1` (rgb(0,0,0)) | rgb(255,255,255) |
-| `--o-color-info2` (rgb(78,89,104)) | rgb(167,172,181) |
-| `--o-color-info3` (rgb(134,142,156)) | rgb(117,123,139) |
-| `--o-color-primary1` (rgb(0,47,167)) | rgb(73,122,248) |
-| `--o-color-primary2` | rgb(54,96,225) |
-| `--o-color-primary3` | rgb(107,141,245) |
-| `--o-color-primary4` (rgb(132,161,220)) | rgb(29,51,120) |
-| `--o-color-warning1` (rgb(234,135,50)) | rgb(239,163,82) |
-| `--o-color-danger1` | rgb(235,87,87)（Light）→ rgb(244,99,99)（Dark）|
-
----
+- **对话框弹窗（移动端）**：紧凑底部面板——距屏幕下、左、右各 24px，高度自适应、内容居中，圆角 8px（≤600 档直值）；操作区为文本按钮页脚（并排等分 + 中间 1px 分隔线 `rgb(var(--o-grey-14) / 0.15)`）
+- **半屏弹窗（移动端）**：全宽贴底面板——左右贴边、底部贴底、仅顶部圆角 8px，整个高度不超过屏幕的 80%，内容左对齐；操作区同文本按钮页脚
+- **全页面形态（XL / L @ 601~840 与 340~600）**：宽高 100%；移动端全屏对话框按底部对齐呈现
+- **运营弹窗（移动端）**：宽度按栅格自定义、高度 320px～468px、垂直居中、关闭按钮外置下方
+- **非模态弹窗**：无蒙层、尺寸可自定义、位置跟随触发对象（如页面内嵌卡片旁）
+- **深色主题**：不新增规格——被引用的 `--o-color-*` 全部随 Dark 作用域成对翻转（hard-constraints §0.1 铁律），蒙层维持 `rgba(0,0,0,0.4)`
 
 ### 注意事项
 
-- **Token 权威性**：所有颜色、字号、间距必须匹配上游 Token 定义，禁止硬编码 RGB 值
-- **阴影特殊性**：Dialog 阴影（DIALOG_SHADOW）不是全局 Token，属于组件专属样式，保持固定值即可
-- **遮罩层 Token**：`--o-color-mask` 为专用 Token，值为 rgba(0,0,0,0.45)，Light/Dark 模式相同
-- **分割线透明度**：Header/Footer 的分割线使用 `--o-color-control3` 并设置 15% 透明度（@ 0.15）
-- **按钮复用**：Footer 区的按钮应直接使用 OButton 组件实例（通过 componentKey 创建），确保样式一致性和可维护性
-- **图标一致性**：Alert/Info 图标应使用 OpenDesign 图标库中的标准图标，保持与其他组件图标风格统一
-- **响应式断点**：虽然 Dialog 主要通过 size 变体控制尺寸，但在 Tablet 断点下可考虑自动降级（large→medium, medium→small）
-- **无障碍绑定**：确保 ARIA 属性正确绑定（role、aria-modal、aria-labelledby、aria-describedby），这对屏幕阅读器用户至关重要
-- **动画性能**：打开/关闭动画仅针对 opacity 和 transform（scale）属性，避免触发 layout 重排，保证流畅性
+- **Token 权威性**：所有颜色、字号、间距必须匹配上游 Token 变量名，禁止硬编码；蒙层与运营外置关闭图标的白色是交付稿直值例外，需加注释
+- **圆角两口径**：档位圆角写 `var(--o-radius_control-*)` 值随目标社区；340~600 档 8px 为设计稿直值特例（平直社区无 8px 档位），必须加注释说明
+- **真实组件默认值陷阱**：走真实组件渲染（opendesign-codegen / CDN 路线）承载弹窗时，组件默认值与设计规范不一致处必须显式覆盖、禁止沿用默认值——操作区按钮用 OButton large 档时组件默认圆角为 control-s（随社区 4/8px），本规范要求 100px 全圆角胶囊，须经组件公开 CSS 变量显式覆盖（dialog.style.md 允许，无 :deep hack），按钮高 40px 亦不随弹窗断点缩档。此类差异不写在产物里、静态校验拦不到，必须由渲染探针断言实测（SKILL.md 第六步「渲染验证」——getBoundingClientRect 实测值对照规格提取表）
+- **宽度挂栅格不写死 px**：`--o-r-grid-N` 随断点自动换算列宽；「全页面」写 100%
+- **按钮复用**：操作区按钮直接使用 OButton 规格与类名，确保样式一致性与可维护性
+- **动画**：交付稿未标注开合动画；如需过渡仅动 opacity / transform（淡入 + 轻微缩放 / 底部滑入），时长 150~300ms，避免布局重排——属通用推断项，正式动画规格以设计侧后续裁定为准

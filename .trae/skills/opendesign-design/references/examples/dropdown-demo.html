@@ -26,8 +26,14 @@
 
         .subtitle {
             color: #666;
-            margin-bottom: 40px;
+            margin-bottom: 8px;
             font-size: 14px;
+        }
+
+        .spec-anchor {
+            color: #999;
+            margin-bottom: 40px;
+            font-size: 12px;
         }
 
         h2 {
@@ -78,6 +84,9 @@
 
             --o-color-control2-light: #F0F5FF;
             --o-color-control3-light: #E6EDFF;
+
+            /* 面板圆角：档位 Token（openEuler 档位值 4px，值随目标社区 token）*/
+            --o-radius_control-xs: 4px;
         }
 
         /* ========== ODropdown Component Styles ========== */
@@ -247,7 +256,7 @@
             left: 0;
             min-width: 100%;
             background: var(--o-color-fill2);
-            border-radius: 4px;
+            border-radius: var(--o-radius_control-xs);
             box-shadow: 0 6px 24px rgba(18, 20, 23, 0.08);
             padding: 4px;
             z-index: 1000;
@@ -308,6 +317,7 @@
 
 <h1>ODropdown 下拉菜单组件</h1>
 <p class="subtitle">OpenEuler Design System · 基于 dropdown.md 设计规范 · 完整交互状态验证 ✅</p>
+<p class="spec-anchor">规范版本锚：dropdown.md 最后改版 2026-11-02 ｜ 规范改版后按此锚核对本示例是否滞后、受影响的同步修；锚仅辅助检测，不自动拦截。</p>
 
 <!-- 第一部分：Solid 变体 -->
 <div class="demo-section">

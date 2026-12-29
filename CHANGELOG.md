@@ -2,9 +2,29 @@
 
 设计工作流（design-workflow 及各 skill）的版本演进记录。每次更新必须在此登记一条。
 
-格式约定：`[日期] 版本号 | 修改主题`，正文写清改了什么、为什么改、影响哪些 skill。版本号规则：流程结构或判定逻辑变化 → 主版本号 +1；局部规则/模板调整 → 次版本号 +1。当前版本 **v2.6**。
+格式约定：`[日期] 版本号 | 修改主题`，正文写清改了什么、为什么改、影响哪些 skill。版本号规则：流程结构或判定逻辑变化 → 主版本号 +1；局部规则/模板调整 → 次版本号 +1。当前版本 **v2.7**。
 
 ---
+
+## v2.7 · 2026-12-29 · 同步 opendesign-design@2026-12-22（上游 monorepo 重构）
+
+- 上游（atomgit openeuler/opendesign-skills）已重构为 **monorepo**（7 个 skill）；opendesign-design 由 2026-10-31（远端 v2.4）更新至 **2026-12-22**（11-06 → 12-22 共 8 个 CHANGELOG 条目），rsync --delete 全量同步进仓库副本（对 10-31 基线净变更 120 个文件：98 新增 / 22 修改），上游 CHANGELOG 随副本携带
+- **新增仓库副本 3 个配套 skill**——新版 opendesign-design 存在跨 skill 运行时依赖，随上游结构入库以保持路由 A 自包含（克隆仓库即可执行）：
+  - **opendesign-tokens@2026-12-26**：Token 降级数据源（`references/tokens-{社区}.md` 六主题 + custom 共七份）——10-16 版起 SKILL.md 即引用 `../opendesign-tokens/` 路径但仓库副本一直缺失（降级链路潜在断点），本次补齐
+  - **opendesign-codegen@2026-12-22**：单文件 HTML 三层底座（`references/standalone-base.html`，token / 工具 / 组件三层独立可选）——新版规定**所有单文件 HTML 产出以其为起点**
+  - **opendesign-plus@2026-12-14**：站点级组件（站点导航 / 页脚 / Cookie 提示）渲染路线第二跳，条件触发
+  - 其余上游 skill（opendesign-application / opendesign-components / opendesign-scripts）为 Vue 工程向，不在设计工作流范围，不随仓库分发
+- 上游 opendesign-design 变更要点（11-06 → 12-22）：
+  - **⚠️ 破坏性（存量稿子需复核）**：① E1 圆角直值白名单移除 16px（medium 按钮 16px → 100px 全圆角，渲染不变、多为写法替换）；② icon 卡 Footer 按钮间距 32px → 24px；③ ODialog 规范按交付稿真源重写（旧尺寸/类型变体体系废除，需按新版复核重生成）；④ check-html.mjs 机器校验硬门生效（圆角白名单外直值 / `:root` 外颜色硬编码 / 弹窗宽度写死 px / 弹窗按钮类名 / 内联 style 判 error 非零退出）；⑤ 搜索框布局规则入仓（同行让位右侧 / 独排左对齐）；⑥ Tab 页签间距分档（32 / 24 / 24 / 16 / 16）；⑦ 组件选型门禁（场景 → 组件速查，禁用 A 组件形态冒充 B 场景）
+  - **工作流变化**：生成前门禁（路线级选择与封闭枚举增删须用户拍板）、规格提取表（落笔前硬产物）、`scripts/check-html.mjs` 静态白名单校验（交付前硬门）、多端适配设计规范 `global/responsive-design.md`（fluid / adaptive / degradation 三形态 + 楼层工单 `adaptive` 字段）、调用填空模板（`references/page-brief-template.md`）、单文件 HTML 三层底座起步、示例页规范版本锚、结构变更选择器复查（□36）
+  - **版本保障**：上游 CHANGELOG 已规范登记，v2.3 所述"版本号滞后"问题已消除
+- 配套更新：
+  - **design-draft-generator**：3A 第 1 步上游 URL 标注 monorepo 路径（`skills/opendesign-design/`）；第 3 步标准工作流链更新（生成前门禁 / 规格提取表 / 三层底座 / check-html.mjs 机器校验）；"与其他 skill 的关系"重写 opendesign-design 条（并入 v2.5 的 Pixso 残留修正）+ 补 opendesign-tokens / opendesign-codegen / opendesign-plus 三个配套依赖
+  - **design-workflow**：依赖清单路由 A 标注 4 个随仓库分发 skill
+  - **README**：目录结构补 3 个配套 skill；安装章节更新分发范围；更新机制注明上游 monorepo 结构与设计链分发口径
+- 同步后一致性自检通过：4 个 skill 的 SKILL.md `last_update` == 各自 CHANGELOG 最新条目（design 2026-12-22 / tokens 2026-12-26 / codegen 2026-12-22 / plus 2026-12-14），且与上游逐字节一致
+- 本机安装副本（~/.trae-cn/skills/）已同步：opendesign-design 更新至 12-22 + 新装 3 个配套 skill + design-draft-generator / design-workflow 取合并后版本
+- 影响：.trae/skills/opendesign-design/、.trae/skills/opendesign-{tokens,codegen,plus}/（新增）、design-draft-generator / design-workflow 的 SKILL.md + README.md
 
 ## v2.6 · 2026-11-28 · functional-reviewer / visual-reviewer 清除路由 A 交付物 Pixso 旧表述残留
 

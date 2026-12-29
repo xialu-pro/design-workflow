@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<!-- standalone-base v1 -->
+<!--
+  ============================================================
+  单文件 HTML 产出 · 三层底座（standalone-base v1）
+  ============================================================
+  单文件产出的起点模板。三层各自独立可选，按需求逐层取舍：
+
+  ① token 层   opendesign-token 主题 CSS（--o-* 语义色 + --o-r-* 响应式
+               字号/行高/间距 + --o-r-grid-* 栅格）。不选 OpenDesign 组件库
+               的手绘页同样消费这层（栅格与断点体系与组件层选择无关）。
+  ② 工具层     vue / vue-router / pinia / vueuse 四件全部 CDN 钉版注册、
+               **注册不应用**——这是技术栈契约：设计稿里的 tab 切换＝工程里
+               的 vue-router 路由、共享状态＝pinia store、浏览器能力＝
+               vueuse composable。映射样例见文件底部脚本区的注释。
+  ③ 组件层     三选一，切换位见「组件层」区块注释：
+                 A. OpenDesign 组件 UMD（默认开，dayjs 含插件 + process 垫片）
+                 B. 其他组件库（按通用依赖规则现场拼一轮：CDN 钉版、UMD
+                    加载顺序、peer 锁版，验证后再落）
+                 C. 手绘 + token（不加载任何组件库，删掉组件层区块即可，
+                    token 层照常消费）
+
+  画布策略：全断点自适应，无家族固定画布（不设最小宽度锁定）；顶导侧距与
+  楼层容器消费 grid token（与楼层正文宽度同源，栅格容器类 .o-r-grid-container
+  由 token CSS 提供）。
+
+  楼层骨架（AppSection 形态静态楼层 / banner / 卡片栅格）预置在 <style> 的
+  「楼层骨架」节与 <body> 的注释块中——注册不应用，可参考、可直接调用：
+  取消对应注释块（或复制到页面结构里）即生效，宽度与间距全部消费 grid token，
+  挂 token 层、与组件层选择无关。
+
+  ---- 离线交付（内联档）转换方法 ----
+  单源承载，本文件即唯一维护对象，不产出第二份内联版文件。需要离线交付时：
+  1. 下载本文件内全部 cdn.jsdmirror.com URL（清单即下方各区块的 link / script
+     外部标签，当前共 10 个外部资源：token 层 1 个 CSS；工具层 5 个
+     JS（vue、vueuse core、vueuse shared、vue-router、pinia）；组件层
+     OpenDesign 档 4 个——组件样式 CSS、dayjs、dayjs 插件、
+     opendesign UMD）；
+  2. 把每个外部 link 标签替换为内联 style 标签、外部 script 标签替换为
+     内联 script 标签，内容原样粘贴，顺序不变（尤其垫片 script 与 UMD 的
+     相对顺序）；
+  3. 内联后删除各区块「CDN 钉版」注释里的 URL 记录不影响运行，保留亦无害；
+     在线版与离线版之间不维护差异——每次离线交付现场转换，转换完不回存。
+  镜像域 cdn.jsdmirror.com 失效时整体替换域名即可，包名、版本、路径一字不动。
+-->
+<html lang="zh-CN" data-o-theme="e.light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>单文件产出 · 三层底座</title>
+
+<!-- ============================================================
+  ① token 层（独立可选）：opendesign-token 主题 CSS。
+  内部 @import './responsive.token.css' 由 CDN 递归解析，响应式 token
+  （--o-r-*）与栅格（--o-r-grid-*、.o-r-grid-container）无需手动引入。
+  换主题 / 社区时：token 文件名与 <html data-o-theme> 取值一起换
+  （e / a / k / m / g / u × light / dark，六主题码见 opendesign-codegen SKILL）。
+============================================================ -->
+<link rel="stylesheet" href="https://cdn.jsdmirror.com/npm/@opensig/opendesign-token@0.1.2/themes/e.light.token.css">
+
+<style>
+/* ============================================================
+  页面自身样式（token 层之上，与组件层选择无关）
+  —— 全部颜色 / 字号 / 行高 / 间距 / 圆角走 --o-* / --o-r-* token，
+     档位值不落 px 直值。
+============================================================ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: var(--o-font_family);
+  background: var(--o-color-fill1);
+  color: var(--o-color-info1);
+}
+
+/* ---------- 顶导（画布策略示范位）：侧距消费 grid token，
+   与楼层正文宽度同源（.o-r-grid-container 由 token CSS 提供） ---------- */
+.top-nav {
+  background: var(--o-color-fill2);
+  border-bottom: 1px solid var(--o-color-control1);
+}
+.top-nav__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--o-r-gap-5);
+  padding-block: var(--o-r-gap-5);
+}
+.top-nav__logo {
+  font-size: var(--o-r-font_size-text2);
+  line-height: var(--o-r-line_height-text2);
+  font-weight: var(--o-font_weight-semibold);
+  color: var(--o-color-primary1);
+  white-space: nowrap;
+}
+.top-nav__menu {
+  display: flex;
+  align-items: center;
+  gap: var(--o-r-gap-6);
+  font-size: var(--o-r-font_size-text1);
+  line-height: var(--o-r-line_height-text1);
+  color: var(--o-color-info2);
+  flex-wrap: wrap;
+}
+
+/* ============================================================
+  楼层骨架（预置不应用）——CSS 已就位，HTML 见 <body> 内对应注释块。
+  直接调用：取消注释（或复制）对应 HTML 块即可；宽度与间距全部消费
+  grid token，挂 token 层、与组件层选择无关。
+============================================================ */
+
+/* ---------- 骨架 1：AppSection 形态静态楼层 ----------
+   页面非左右布局场景的通用楼层容器：标题 / 副标题居中，主体内容宽度
+   锁 section 栅格（--o-r-grid-section-width 随断点自动换列数）。 */
+.app-section .section-wrapper {
+  margin: var(--o-r-gap-7) auto var(--o-r-gap-10);
+  width: var(--o-r-grid-section-width);
+  max-width: calc(100vw - var(--o-r-grid-section-padding));
+}
+.app-section .section-title {
+  display: flex;
+  justify-content: center;
+  text-align: center;
+  color: var(--o-color-info1);
+  font-weight: var(--o-font_weight-semibold);
+  font-size: var(--o-r-font_size-display3);
+  line-height: var(--o-r-line_height-display3);
+}
+.app-section .section-subtitle {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--o-r-gap-4);
+  color: var(--o-color-info2);
+  font-size: var(--o-r-font_size-text1);
+  line-height: var(--o-r-line_height-text1);
+}
+.app-section .section-body { margin-top: var(--o-r-gap-7); }
+.app-section .section-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--o-r-gap-6);
+  font-size: var(--o-r-font_size-text1);
+  line-height: var(--o-r-line_height-text1);
+}
+
+/* ---------- 骨架 2：banner（通栏 + 内容同源栅格容器） ---------- */
+.banner { background: var(--o-color-primary1-light); }
+.banner__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-r-gap-5);
+  padding-block: var(--o-r-gap-9);
+}
+.banner__title {
+  color: var(--o-color-info1);
+  font-weight: var(--o-font_weight-semibold);
+  font-size: var(--o-r-font_size-display1);
+  line-height: var(--o-r-line_height-display1);
+}
+.banner__text {
+  max-width: var(--o-r-grid-12); /* 文字宽度受栅格列数限制 */
+  color: var(--o-color-info2);
+  font-size: var(--o-r-font_size-text1);
+  line-height: var(--o-r-line_height-text1);
+}
+
+/* ---------- 骨架 3：卡片栅格（N 块列数之和＝断点总列数，相邻水槽分隔） ---------- */
+.card-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--o-r-grid-column-gutter);
+}
+.card-grid__item {
+  width: var(--o-r-grid-8);        /* 3 × 8 = 24 列 */
+  background: var(--o-color-fill2);
+  border-radius: var(--o-radius-s);
+  padding: var(--o-r-gap-6);
+}
+.card-grid__item h3 {
+  color: var(--o-color-info1);
+  font-weight: var(--o-font_weight-semibold);
+  font-size: var(--o-r-font_size-h3);
+  line-height: var(--o-r-line_height-h3);
+}
+.card-grid__item p {
+  margin-top: var(--o-r-gap-3);
+  color: var(--o-color-info2);
+  font-size: var(--o-r-font_size-text1);
+  line-height: var(--o-r-line_height-text1);
+}
+/* 断点总列数收缩时对齐列数：841~1200 共 12 列 → 2 × grid-6；601~840 共 8 列 → 2 × grid-4；≤600 共 4 列 → 单列满宽 */
+@media (max-width: 1200px) { .card-grid__item { width: var(--o-r-grid-6); } }
+@media (max-width: 840px)  { .card-grid__item { width: var(--o-r-grid-4); } }
+</style>
+</head>
+<body>
+
+<!-- 顶导：最小可用外壳，侧距走 .o-r-grid-container（与楼层正文宽度同源） -->
+<header class="top-nav">
+  <div class="o-r-grid-container top-nav__inner">
+    <div class="top-nav__logo">LOGO</div>
+    <nav class="top-nav__menu">
+      <span>菜单项一</span>
+      <span>菜单项二</span>
+      <span>菜单项三</span>
+    </nav>
+  </div>
+</header>
+
+<!-- Vue 应用挂载点（页面主体从这里起步） -->
+<div id="app"></div>
+
+<!--
+  ============================================================
+  楼层骨架 · 预置不应用（注册不应用，可参考、可直接调用）
+  取消注释（或复制到 #app 同级 / 之下）即生效；宽度与间距已全部
+  消费 grid token，与组件层选择无关。
+============================================================ -->
+
+<!-- 骨架 1：AppSection 形态静态楼层
+<section class="app-section">
+  <div class="section-wrapper">
+    <div class="section-header">
+      <h2 class="section-title">楼层标题</h2>
+      <div class="section-subtitle">楼层副标题（一句话说明本楼层内容）</div>
+    </div>
+    <div class="section-body">
+      楼层主体内容（卡片栅格 / 图文特色 / 组件区……）
+    </div>
+    <div class="section-footer">查看更多 →</div>
+  </div>
+</section>
+-->
+
+<!-- 骨架 2：banner（通栏横幅）
+<section class="banner">
+  <div class="o-r-grid-container banner__inner">
+    <h2 class="banner__title">主标题（大字 slogan）</h2>
+    <p class="banner__text">横幅说明文案，宽度受栅格列数限制，不横向溢出。</p>
+  </div>
+</section>
+-->
+
+<!-- 骨架 3：卡片栅格（N 块列数之和＝断点总列数）
+<div class="o-r-grid-container">
+  <div class="card-grid">
+    <div class="card-grid__item">
+      <h3>卡片标题</h3>
+      <p>卡片描述文案。</p>
+    </div>
+    <div class="card-grid__item">
+      <h3>卡片标题</h3>
+      <p>卡片描述文案。</p>
+    </div>
+    <div class="card-grid__item">
+      <h3>卡片标题</h3>
+      <p>卡片描述文案。</p>
+    </div>
+  </div>
+</div>
+-->
+
+<!-- ============================================================
+  ② 工具层（技术栈契约，独立可选）：四件全部 CDN 钉版注册、**注册不应用**。
+  加载域名统一钉死镜像域 cdn.jsdmirror.com，失效时整体替换域名即可。
+  版本基线与组件层加载链的规范来源：
+  ../standalone-rendering.md（peer 锁版、UMD 导出核对、已知坑）。
+============================================================ -->
+<!-- vue（全局名 Vue；后续三件与组件层脚本都依赖它，必须最前） -->
+<script src="https://cdn.jsdmirror.com/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
+<!-- @vueuse/core（全局名 VueUse；注意 10.x 的 iife 在包根，不在 dist/） -->
+<script src="https://cdn.jsdmirror.com/npm/@vueuse/core@10.11.1/index.iife.min.js"></script>
+<!-- @vueuse/shared 必须跟在 core 之后：core 的 iife 缺 shared 层的再导出
+     （toValue / 定时器类等），后载并入同一全局对象（实测合并后零报错） -->
+<script src="https://cdn.jsdmirror.com/npm/@vueuse/shared@10.11.1/index.iife.min.js"></script>
+<!-- vue-router（全局名 VueRouter） -->
+<script src="https://cdn.jsdmirror.com/npm/vue-router@4.4.5/dist/vue-router.global.prod.js"></script>
+<!-- pinia（全局名 Pinia） -->
+<script src="https://cdn.jsdmirror.com/npm/pinia@2.2.2/dist/pinia.iife.prod.js"></script>
+
+<!-- ============================================================
+  ③ 组件层（三选一，切换位在此）
+  A. OpenDesign 组件 UMD —— 默认开（下方区块，dayjs 含插件 + process 垫片，
+     加载顺序 vue → vueuse → dayjs → 垫片 → UMD，全局名 window.opendesign 小写）；
+  B. 其他组件库 —— 注释掉下方整个区块 A，替换为该库的加载链
+     （CDN 钉版 + UMD 加载顺序 + peer 锁版，按 standalone-rendering.md 的
+     通用规则现场拼一轮、验证后再落）；
+  C. 手绘 + token —— 注释掉下方整个区块 A，不加载任何组件库；
+     token 层照常消费（本区块以上全部保留）。
+============================================================ -->
+
+<!-- 区块 A：OpenDesign 档（默认开） -->
+<!-- 组件样式 -->
+<link rel="stylesheet" href="https://cdn.jsdmirror.com/npm/@opensig/opendesign@1.2.7-sp3/dist/index.min.css">
+<!-- dayjs（UMD 的 peer 依赖） -->
+<script src="https://cdn.jsdmirror.com/npm/dayjs@1.11.13/dayjs.min.js"></script>
+<!-- dayjs 插件（opendesign UMD 装载期需要） -->
+<script src="https://cdn.jsdmirror.com/npm/dayjs@1.11.13/plugin/customParseFormat.js"></script>
+<script>
+  /* 垫片一：dayjs 插件全局键名桥接——opendesign UMD 装载期按
+     window['dayjs/plugin/customParseFormat'].js 取插件并 dayjs.extend，
+     而官方插件脚本落下划线全局名 dayjs_plugin_customParseFormat。 */
+  window['dayjs/plugin/customParseFormat'] = { js: window.dayjs_plugin_customParseFormat };
+  /* 垫片二：UMD 内部存在 process.env.NODE_ENV 分支，裸浏览器无 process
+     全局会抛 ReferenceError，必须在 UMD 之前注入。 */
+  window.process ??= { env: { NODE_ENV: 'production' } };
+</script>
+<!-- opendesign UMD（全局名 window.opendesign，小写；组件按名取：
+     window.opendesign.OButton / .ODialog / .useToast ……） -->
+<script src="https://cdn.jsdmirror.com/npm/@opensig/opendesign@1.2.7-sp3/dist/opendesign.min.js"></script>
+<!-- 区块 A 结束 -->
+
+<script>
+/* ============================================================
+  页面装配位（底座默认空装配——工具层四件注册不应用，组件层加载不挂载）
+
+  工具层「设计场景 → 栈件」映射样例（注册不应用：用到哪个解开哪个），
+  向实施侧传导技术栈，而不是让实施侧照抄设计稿里的手写逻辑。
+=========================================================== */
+
+/* ① tab 切换 → vue-router 路由（原型用 hash 模式）。
+   路由契约：hash 模式系单文件原型环境约束（file:// 直开下刷新、直链、
+   前进后退可存活）；工程实施时优先沿用目标工程既有路由风格，无既有
+   风格时用 history 模式——向实施侧传导的是「这里用 vue-router」，
+   不是「这里用 hash」。样例：
+   const router = VueRouter.createRouter({
+     history: VueRouter.createWebHashHistory(),
+     routes: [
+       { path: '/', redirect: '/tab-a' },
+       { path: '/tab-a', component: { template: '<p>页签 A 内容</p>' } },
+       { path: '/tab-b', component: { template: '<p>页签 B 内容</p>' } }
+     ]
+   });
+   const app = Vue.createApp({
+     template: `<div><nav><a href="#/tab-a">页签 A</a> <a href="#/tab-b">页签 B</a></nav><router-view></router-view></div>`
+   });
+   app.use(router);
+   app.mount('#app');
+*/
+
+/* ② 共享状态 → pinia store（跨楼层 / 跨组件共享的状态进 store，不散落全局变量）。
+   const pinia = Pinia.createPinia();
+   const useCartStore = Pinia.defineStore('cart', {
+     state: function () { return { count: 0 }; },
+     actions: { increment: function () { this.count += 1; } }
+   });
+   const app = Vue.createApp({ template: '<div>{{ cart.count }}</div>' });
+   app.use(pinia);
+   app.mount('#app');
+   组件内：const store = useCartStore(); store.increment();
+*/
+
+/* ③ 浏览器能力复用 → vueuse composable（剪贴板 / 暗色跟随 / 媒体查询 /
+   防抖节流等浏览器能力不自写，先查 vueuse 再落笔）。
+   const app = Vue.createApp({
+     setup: function () {
+       const clipboard = VueUse.useClipboard();
+       const isDark = VueUse.useDark();
+       return { copy: clipboard.copy, isDark: isDark };
+     },
+     template: '<button @click="copy(\'已复制\')">复制</button>'
+   });
+   app.mount('#app');
+*/
+</script>
+</body>
+</html>

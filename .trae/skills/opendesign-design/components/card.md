@@ -357,10 +357,11 @@ DOM 结构（与 cover 的 vertical / horizontal 一一对应）：
 | 图标 → 标题（vertical）/ 图标 → 文字列（horizontal） | 12px | 12px | 12px | 12px | 12px |
 | 标题行盒底 → 描述行盒顶 | 8px | 8px | 8px | 8px | 8px |
 | 描述文本 → 操作区（Footer） | 16px | 12px | 8px | **无操作区** | **无操作区** |
-| 操作区按钮间距（Footer 内 gap） | 32px | 32px | 24px | — | — |
+| 操作区按钮间距（Footer 内 gap） | 24px | 24px | 24px | — | — |
 | 图标槽尺寸 / 槽内图标 | 32px / 24px | 32px / 24px | 24px / 18px | 24px / 18px | 24px / 18px |
 
 > - **2026-10-23 起 icon 类型改为按断点分档**，原「容器统一 padding top/bottom 24px、left/right 32px、间距不分档」的口径废止。
+> - **操作区按钮间距固定 24px**（[hard-constraints §1.1](../global/hard-constraints.md) 按钮组水平间距；2026-12-22 修正，原 32/32/24 分档废止、不分档）。
 > - **「标题行盒底 → 描述行盒顶 8px」的测量口径（2026-10-23 用户裁定）**：参考点是**行盒**，不是字形。标题行盒高 = 该档标题 `line-height`（≥1681 档 22/30 → 30px；1201~1680 档 18/26 → 26px；≤1200 档 16/24 → 24px），描述行盒高 = 该档描述 `line-height`。实测值 = `desc.top − title.bottom`，五档、两种布局均须为 8px。**不要**按「标题文字底 → 描述文字顶」的字形视觉间距去凑（那会被 half-leading 干扰，≠ 8px）。
 > - 🚨 **「图标槽比标题行盒高 → header 撑高 → 8px 不成立」陷阱（2026-10-23 Chrome 实测踩坑）**：若把图标与标题放进**同一个横向 flex 行**（`.ocard__header { flex-direction: row }`），header 高 = `max(图标槽, 标题行盒)`，而图标槽（32/32/24/24/24）**大于**标题行盒（30/26/24/24/24），header 底比标题行盒底低 2~6px，`__desc` 的 `margin-top: 8px` 从 **header 底**起算，实测「标题行盒→描述」= **10 / 14 / 8** 而非 8。两个层次的修法：① **结构正解（现行）**——按「排列方式」表把 vertical 的 header 改为 `flex-direction: column`（图标在标题**上方**），header 底恒等于标题行盒底，margin 8px 精确成立且标题折行不受影响；② 结构补救（若因故必须横排）——`.ocard__header { position: relative }` + `.ocard__icon { position: absolute; left: 0; top: 0 }` + `.ocard__title { padding-left: 图标槽 + 12px }`（≥1201 档 44px、≤1200 档 36px），把撑高元素移出文档流。**禁止按档补偿 margin**（单行标题时正确，折成 2 行后 header 高改由标题决定，补偿变成过度）。horizontal 卡无此问题（标题与描述同在 `.ocard__body` 一列，天然 8px）。
 > - **≤840px 一律不显示 icon 卡操作区**（比 cover 的 ≤600px 更严）：601~840px 与 340~600px 两档均无 Footer，卡片退化为纯展示。icon 的间距全部由容器 padding 与 margin 承担，无 `:has()` 依赖，footer 隐藏后不会出现「描述底→卡底」被压成 0 的残留问题（cover 的同类陷阱见规则 6）。
@@ -681,6 +682,8 @@ Hover 时：
 [Solid 按钮] → [Outline 按钮] → [Text 按钮]
 ```
 
+> ⚠️ **OCard Footer 的变体例外（硬约束）**：卡片 Footer 槽位内的操作按钮一律使用 **OButton size=medium、Variant=text**（见文末「注意事项」），不使用 Solid / Outline 变体——该硬约束优先于本条的变体排序，卡片 Footer 的按钮为同变体并列；本条的**左对齐**规则照常适用，下方排序示例为多按钮场景的通用示意。
+
 **示例**：
 
 ✅ **正确示例**：
@@ -723,14 +726,14 @@ Hover 时：
   display: flex;
   align-items: center;
   justify-content: flex-start; /* ⚠️ 必须左对齐 */
-  gap: 12px;
+  gap: 24px;                   /* 按钮组水平间距固定 24px（hard-constraints §1.1） */
   padding: 0 16px 8px;
 }
 
 /* icon 类型卡片同样适用 */
 .card-icon .card-footer {
   justify-content: flex-start; /* ⚠️ 同样左对齐 */
-  gap: 32px;                   /* icon 卡按钮间距：32px（≥1201px）/ 24px（841~1200px）*/
+  gap: 24px;                   /* 按钮间距同 §1.1 固定值 */
   padding: 0;
   margin-top: 16px;            /* 描述→操作区：16px（≥1681px）/ 12px（1201~1680px）/ 8px（841~1200px）*/
 }

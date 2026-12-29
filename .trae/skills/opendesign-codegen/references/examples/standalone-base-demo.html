@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<!-- standalone-base v1 -->
+<!--
+  ============================================================
+  底座最小示例页（由 standalone-base.html v1 现场生成）
+  ============================================================
+  本页是「单文件产出 · 三层底座」的活样本：
+  ① token 层   opendesign-token 主题 CSS（e.light）；
+  ② 工具层     vue / vue-router / pinia / vueuse 注册不应用——本页只把
+               其中一件用起来：tab 切换走 vue-router 路由（hash 模式），
+               路由契约见底部脚本注释；
+  ③ 组件层     OpenDesign 档（dayjs 含插件 + process 垫片 + UMD），页内
+               渲染一个真组件 OButton。
+  另启用一个 AppSection 形态楼层骨架（底座预置件，取注释直接调用）。
+  底座三层、画布策略、楼层骨架与内联档转换方法的完整说明见底座本体：
+  ../standalone-base.html
+-->
+<html lang="zh-CN" data-o-theme="e.light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>底座最小示例 · 单文件三层底座</title>
+
+<!-- ① token 层：opendesign-token 主题 CSS（内部递归引入响应式与栅格 token） -->
+<link rel="stylesheet" href="https://cdn.jsdmirror.com/npm/@opensig/opendesign-token@0.1.2/themes/e.light.token.css">
+
+<style>
+/* 页面自身样式——颜色 / 字号 / 行高 / 间距 / 圆角全走 --o-* / --o-r-* token */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: var(--o-font_family);
+  background: var(--o-color-fill1);
+  color: var(--o-color-info1);
+}
+
+/* 顶导：侧距走 .o-r-grid-container（与楼层正文宽度同源） */
+.top-nav {
+  background: var(--o-color-fill2);
+  border-bottom: 1px solid var(--o-color-control1);
+}
+.top-nav__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--o-r-gap-5);
+  padding-block: var(--o-r-gap-5);
+}
+.top-nav__logo {
+  font-size: var(--o-r-font_size-text2);
+  line-height: var(--o-r-line_height-text2);
+  font-weight: var(--o-font_weight-semibold);
+  color: var(--o-color-primary1);
+  white-space: nowrap;
+}
+.top-nav__menu {
+  display: flex;
+  align-items: center;
+  gap: var(--o-r-gap-6);
+  font-size: var(--o-r-font_size-text1);
+  line-height: var(--o-r-line_height-text1);
+  color: var(--o-color-info2);
+  flex-wrap: wrap;
+}
+
+/* 示例说明头（含规范版本锚，锚写法与仓内示例页一致） */
+.page-head { margin-top: var(--o-r-gap-7); }
+.page-head__inner { padding-inline: var(--o-r-gap-4); }
+.page-head h1 {
+  font-size: var(--o-r-font_size-h2);
+  line-height: var(--o-r-line_height-h2);
+  font-weight: var(--o-font_weight-semibold);
+}
+.page-head p {
+  margin-top: var(--o-r-gap-3);
+  color: var(--o-color-info2);
+  font-size: var(--o-r-font_size-text1);
+  line-height: var(--o-r-line_height-text1);
+}
+.page-head .spec-anchor {
+  margin-top: var(--o-r-gap-2);
+  color: var(--o-color-info3);
+  font-size: var(--o-r-font_size-tip1);
+  line-height: var(--o-r-line_height-tip1);
+}
+
+/* AppSection 形态楼层骨架（底座预置件，取注释直接调用，规格不动） */
+.app-section .section-wrapper {
+  margin: var(--o-r-gap-7) auto var(--o-r-gap-10);
+  width: var(--o-r-grid-section-width);
+  max-width: calc(100vw - var(--o-r-grid-section-padding));
+}
+.app-section .section-title {
+  display: flex;
+  justify-content: center;
+  text-align: center;
+  color: var(--o-color-info1);
+  font-weight: var(--o-font_weight-semibold);
+  font-size: var(--o-r-font_size-display3);
+  line-height: var(--o-r-line_height-display3);
+}
+.app-section .section-subtitle {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--o-r-gap-4);
+  color: var(--o-color-info2);
+  font-size: var(--o-r-font_size-text1);
+  line-height: var(--o-r-line_height-text1);
+}
+.app-section .section-body { margin-top: var(--o-r-gap-7); }
+
+/* 演示区（本页自加，属页面内容样式） */
+.demo-block { display: flex; flex-direction: column; align-items: flex-start; gap: var(--o-r-gap-4); }
+.demo-block + .demo-block { margin-top: var(--o-r-gap-8); }
+.demo-block__label {
+  color: var(--o-color-info3);
+  font-size: var(--o-r-font_size-tip1);
+  line-height: var(--o-r-line_height-tip1);
+}
+.tab-nav {
+  display: flex;
+  gap: var(--o-r-gap-6);
+  border-bottom: 1px solid var(--o-color-control1);
+}
+.tab-nav a {
+  padding-block: var(--o-r-gap-3);
+  color: var(--o-color-info2);
+  text-decoration: none;
+  font-size: var(--o-r-font_size-text1);
+  line-height: var(--o-r-line_height-text1);
+}
+.tab-nav a.router-link-active {
+  color: var(--o-color-primary1);
+  font-weight: var(--o-font_weight-semibold);
+  border-bottom: 2px solid var(--o-color-primary1);
+}
+.tab-panel {
+  margin-top: var(--o-r-gap-5);
+  color: var(--o-color-info2);
+  font-size: var(--o-r-font_size-text1);
+  line-height: var(--o-r-line_height-text1);
+}
+</style>
+</head>
+<body>
+
+<header class="top-nav">
+  <div class="o-r-grid-container top-nav__inner">
+    <div class="top-nav__logo">LOGO</div>
+    <nav class="top-nav__menu">
+      <span>菜单项一</span>
+      <span>菜单项二</span>
+      <span>菜单项三</span>
+    </nav>
+  </div>
+</header>
+
+<!-- 示例说明头：规范版本锚（锚指底座版本与加载链规范；锚仅辅助检测，不自动拦截） -->
+<div class="page-head">
+  <div class="o-r-grid-container page-head__inner">
+    <h1>底座最小示例页</h1>
+    <p>由单文件三层底座（token / 工具 / 组件）生成：一个真组件（OButton）、一个 AppSection 形态楼层骨架、一次场景→栈件映射（tab 切换走 vue-router 路由·hash 模式）。</p>
+    <p class="spec-anchor">规范版本锚：standalone-base.html v1 · standalone-rendering.md 最后改版 2026-12-11 ｜ 规范改版后按此锚核对本示例是否滞后、受影响的同步修；锚仅辅助检测，不自动拦截。</p>
+  </div>
+</div>
+
+<!-- 楼层骨架（AppSection 形态，底座预置件直接调用） -->
+<section class="app-section">
+  <div class="section-wrapper">
+    <div class="section-header">
+      <h2 class="section-title">底座最小示例</h2>
+      <div class="section-subtitle">真组件 + 楼层骨架 + 场景→栈件映射，三层各自可独立摘除</div>
+    </div>
+    <div class="section-body">
+      <!-- 页面交互区（Vue 应用挂载点） -->
+      <div id="app"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ② 工具层（技术栈契约）：四件全部 CDN 钉版注册；本页只应用 vue 与 vue-router -->
+<script src="https://cdn.jsdmirror.com/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdmirror.com/npm/@vueuse/core@10.11.1/index.iife.min.js"></script>
+<script src="https://cdn.jsdmirror.com/npm/@vueuse/shared@10.11.1/index.iife.min.js"></script>
+<script src="https://cdn.jsdmirror.com/npm/vue-router@4.4.5/dist/vue-router.global.prod.js"></script>
+<script src="https://cdn.jsdmirror.com/npm/pinia@2.2.2/dist/pinia.iife.prod.js"></script>
+
+<!-- ③ 组件层：OpenDesign 档（dayjs 含插件 + process 垫片 + UMD，全局名 window.opendesign 小写） -->
+<link rel="stylesheet" href="https://cdn.jsdmirror.com/npm/@opensig/opendesign@1.2.7-sp3/dist/index.min.css">
+<script src="https://cdn.jsdmirror.com/npm/dayjs@1.11.13/dayjs.min.js"></script>
+<script src="https://cdn.jsdmirror.com/npm/dayjs@1.11.13/plugin/customParseFormat.js"></script>
+<script>
+  window['dayjs/plugin/customParseFormat'] = { js: window.dayjs_plugin_customParseFormat };
+  window.process ??= { env: { NODE_ENV: 'production' } };
+</script>
+<script src="https://cdn.jsdmirror.com/npm/@opensig/opendesign@1.2.7-sp3/dist/opendesign.min.js"></script>
+
+<script>
+/* 页面装配：本页启用「tab 切换 → vue-router 路由」这一次场景→栈件映射。
+   路由契约：hash 模式系单文件原型环境约束（file:// 直开下刷新、直链、
+   前进后退可存活）；工程实施时优先沿用目标工程既有路由风格，无既有
+   风格时用 history 模式——向实施侧传导的是「这里用 vue-router」，
+   不是「这里用 hash」。 */
+const OD = window.opendesign;
+const router = VueRouter.createRouter({
+  history: VueRouter.createWebHashHistory(),
+  routes: [
+    { path: '/', redirect: '/tab-a' },
+    { path: '/tab-a', component: { template: '<p class="tab-panel">页签 A 内容区：hash 路由 #/tab-a，刷新 / 前进 / 后退均存活。</p>' } },
+    { path: '/tab-b', component: { template: '<p class="tab-panel">页签 B 内容区：hash 路由 #/tab-b。</p>' } }
+  ]
+});
+const app = Vue.createApp({
+  components: { OButton: OD.OButton },
+  setup: function () {
+    const count = Vue.ref(0);
+    return { count };
+  },
+  template: `<div class="demo-block">
+  <span class="demo-block__label">真组件（OpenDesign UMD 渲染）</span>
+  <o-button variant="solid" color="primary" @click="count += 1">OButton：点了 {{ count }} 次</o-button>
+</div>
+<div class="demo-block">
+  <span class="demo-block__label">场景→栈件映射：tab 切换走 vue-router（hash 模式）</span>
+  <nav class="tab-nav">
+    <router-link to="/tab-a">页签 A</router-link>
+    <router-link to="/tab-b">页签 B</router-link>
+  </nav>
+  <router-view></router-view>
+</div>`
+});
+app.use(router);
+app.mount('#app');
+</script>
+</body>
+</html>

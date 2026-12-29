@@ -118,14 +118,14 @@ cp -R <SKILL_SOURCE> .agents/skills/    # Codex（OpenCode 亦兼容此路径）
 1. **版本校验（前置必做，一律以仓库副本 `.trae/skills/opendesign-design/` 为基准，三查）**：
    - **一致性**：读 SKILL.md frontmatter 的 `last_update` 与 `CHANGELOG.md` 最新条目日期——不一致说明同步不完整（半截拷贝），提示修复后再生成
    - **新鲜度**：`git fetch origin` 后执行 `git diff --stat origin/main -- .trae/skills/opendesign-design/`，落后远端 → 提示先 `git pull` 再重跑校验
-   - **上游同步**：WebFetch 上游仓库（`https://atomgit.com/openeuler/opendesign-skills`）中 opendesign-design 的 CHANGELOG，比对 `last_update`；上游更新 → 提示"上游有新版，建议由维护者同步本仓库后再生成"，用户明确选择按当前版本继续时记录风险声明（新版可能含 ⚠️ 破坏性约束变更，按旧版生成的稿子需复核）；网络不可达 → 降级为"无法核对上游"，按仓库副本继续并在交接物注明
+   - **上游同步**：WebFetch 上游仓库（`https://atomgit.com/openeuler/opendesign-skills`，monorepo 结构，opendesign-design 位于 `skills/opendesign-design/`）中 opendesign-design 的 CHANGELOG，比对 `last_update`；上游更新 → 提示"上游有新版，建议由维护者同步本仓库后再生成"，用户明确选择按当前版本继续时记录风险声明（新版可能含 ⚠️ 破坏性约束变更，按旧版生成的稿子需复核）；网络不可达 → 降级为"无法核对上游"，按仓库副本继续并在交接物注明
    - 校验结果（使用的 `last_update` + 用户决定）登记进交接物清单
 2. 从 PRD 提炼以下材料并输出，交由用户确认：
    - **目标社区与 Token 来源**：明确目标社区（openEuler / openGauss / openUBMC / 鲲鹏 / 昇腾…）及其主题 Token 文件。各社区主题色不同（如 openGauss 紫、openEuler 蓝），禁止默认 openEuler；无法从 PRD 判断时询问用户
    - **站点框架基准**：路由 A 属于页面级增改、不动整站框架——导航与页脚必须按社区线上站点实际结构还原（抓取线上页面提取主导航项名称/顺序/链接与页脚分组/链接，导航为 JS 渲染时用 curl 拉原始 HTML），仅新增入口高亮；新增导航入口的位置作为待确认项输出；抓取不到时向用户索要，禁止编造。**新建社区走 A 时无线上站点可抓取**，站点框架（导航/页脚结构）作为待确认项与用户共同确定（可参考设计系统默认框架或同类社区结构），同样禁止编造
    - **页面楼层规划**：[Banner] → 楼层 1..N（导航/页脚已由站点框架基准确定），每楼层标注来源功能编号（PRD-XXX）与内容摘要。楼层取舍遵守纲领"简洁"原则：拒绝纯装饰/营销楼层，信息密集型内容楼层优先
    - **组件清单**：每楼层涉及的 O 组件（OButton / OCard / ODataTable…）。组件选型遵守纲领"准确"原则：同类信息聚合优先选语义承载强的标准组件（列表用 ODataTable / OTag 而非纯文本堆砌，代码内容用规范代码块组件），禁止用纯视觉样式模拟结构化内容
-3. 确认后引导进入 opendesign-design 的标准工作流（硬约束 → 社区识别与 Token → 站点框架基准 → 楼层确认 → 逐楼层生成 → 验证），不在本 skill 内执行
+3. 确认后引导进入 opendesign-design 的标准工作流（生成前门禁——路线级选择与封闭枚举增删须用户拍板 → 硬约束 + 多端适配规范 → 识别目标社区拉取 Token → 楼层规划 → 逐楼层生成（楼层工单含规格提取表硬门，单文件 HTML 从 `../opendesign-codegen/references/standalone-base.html` 三层底座起步）→ 组装 → `scripts/check-html.mjs` 机器校验 + 渲染验证），不在本 skill 内执行
 
 ### 第 3 步 B：不使用设计系统 → HTML 交互原型
 
@@ -190,5 +190,7 @@ cp -R <SKILL_SOURCE> .agents/skills/    # Codex（OpenCode 亦兼容此路径）
 - **requirement-doc-generator**：上游，产出轻量 PRD（默认）或详细 PRD；本 skill 消费 PRD 产出设计稿——详细先行模式回填原型路径，轻量模式在 DEMO 定稿后反向升级详细 PRD
 - **design-workflow**：编排器，把 requirement-doc-generator（阶段 1）与本 skill（阶段 2-3）串成端到端流水线（PRD 生成 → 确认门 → 设计稿 → 对抗评审 → 回填闭环）；独立使用本 skill 时不经过该编排
 - **adversarial-reviewer**：下游，3B-5 对抗评审的执行者（独立上下文派发）；本 skill 的"设计纲领"与"质量标准"是其评审规范来源
-- **opendesign-design**：下游，路由 A 的执行者（HTML 页面生产，含 Token 硬约束与逐楼层工作流）；以本仓库 `.trae/skills/opendesign-design/` 副本为唯一执行基准，进入前须通过 3A 第 1 步的版本三查
-- **opendesign-tokens**：路由 B 不强制其 Token 约束，但涉及已有主题的产品时建议参考其品牌色保持一致性
+- **opendesign-design**：下游，路由 A 的执行者（HTML 设计原型生产，含 Token 硬约束、规格提取表与 check-html.mjs 机器校验的逐楼层工作流）；以本仓库 `.trae/skills/opendesign-design/` 副本为唯一执行基准，进入前须通过 3A 第 1 步的版本三查；其生成前门禁中的路线级选择（手绘 HTML 原型 vs 渲染真实组件）默认产物为手绘 HTML 原型，与路由 A 定位一致
+- **opendesign-tokens**：opendesign-design 的 Token 降级数据源（`references/tokens-{社区}.md` 六主题文件，WebFetch 上游失败时离线可用），随本仓库分发；路由 B 不强制其 Token 约束，但涉及已有主题的产品时建议参考其品牌色保持一致性
+- **opendesign-codegen**：opendesign-design 的单文件 HTML 底座提供方（`references/standalone-base.html` token/工具/组件三层底座，所有单文件 HTML 产出以其为起点），随本仓库分发；其"设计意图直出 Vue SFC"路线不在本工作流范围
+- **opendesign-plus**：站点级组件（站点导航 / 页脚 / Cookie 提示）渲染路线的第二跳 skill，随本仓库分发；仅当项目已使用或确需 OpenDesignPlus 时，经 opendesign-design 入口分流进入
